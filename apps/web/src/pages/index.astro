@@ -1,0 +1,114 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorkbenchShell from '@/components/shell/WorkbenchShell';
+import SmartPasteBanner from '@/components/shell/SmartPasteBanner';
+import { ALL_TOOLS, TOOL_CATEGORIES } from '@/data/tools';
+import { DEVELOPER_GUIDES } from '@/data/guides';
+import { toolUrl, withBase } from '@/lib/url';
+
+const baseUrl = import.meta.env.BASE_URL || '/';
+---
+
+<BaseLayout
+  title="DevForge — Free Client-Side Developer Tools (JSON, JWT, Markdown, SQL, Cron, Hash)"
+  description="All-in-one privacy-first developer workbench powered by Rust & WebAssembly. 16 offline tools including JSON Formatter, JWT Decoder, Data Converter, Codegen, SQL, Cron, Diff, Regex, and Hash."
+  canonicalPath=""
+  ogImagePath="og/home.png"
+  keywords={[
+    'developer tools online',
+    'json formatter',
+    'jwt decoder',
+    'markdown previewer',
+    'json to yaml',
+    'json to typescript',
+    'cron parser',
+    'sql formatter',
+    'rust wasm dev tools',
+  ]}
+>
+  <WorkbenchShell client:load baseUrl={baseUrl}>
+    <div class="space-y-10">
+      <section class="space-y-4">
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-600 dark:text-indigo-300">
+          16 Rust + WASM Tools · Offline PWA · Zero Server Uploads
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">
+          DevForge — Privacy-First Developer Workbench
+        </h1>
+        <p class="max-w-3xl text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+          Stop pasting production JWTs, SQL queries, configs, and API payloads into ad-heavy
+          websites. DevForge runs Rust compiled to WebAssembly inside local Web Workers — instant,
+          offline-ready, and free on GitHub Pages.
+        </p>
+
+        <SmartPasteBanner client:load />
+      </section>
+
+      <section aria-label="Developer Tools Catalog" class="space-y-6">
+        {
+          TOOL_CATEGORIES.map((category) => {
+            const tools = ALL_TOOLS.filter((t) => t.category === category);
+            return (
+              <div class="space-y-3">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                  {category}
+                </h2>
+                <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {tools.map((tool) => (
+                    <a
+                      href={toolUrl(tool.slug)}
+                      class="group flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-5 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all shadow-xs"
+                    >
+                      <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          <h3 class="font-semibold text-base text-slate-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                            {tool.shortName}
+                          </h3>
+                          <span class="rounded-md bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-slate-600 dark:text-zinc-400">
+                            {tool.badge}
+                          </span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                          {tool.tagline}
+                        </p>
+                      </div>
+                      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-zinc-800/70 flex items-center justify-between text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                        <span>Open Tool</span>
+                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        }
+      </section>
+
+      <section class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+            Developer Engineering Guides
+          </h2>
+          <a href={withBase('guides/')} class="text-xs font-semibold text-indigo-500 hover:underline">
+            View All Guides →
+          </a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          {DEVELOPER_GUIDES.map((g) => (
+            <a
+              href={withBase(`guides/${g.slug}/`)}
+              class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5 hover:border-indigo-500 transition-colors"
+            >
+              <div class="text-xs font-mono text-indigo-500 mb-1">
+                {g.category} · {g.readingMinutes} min read
+              </div>
+              <h3 class="font-semibold text-sm text-slate-900 dark:text-zinc-100 mb-1">{g.title}</h3>
+              <p class="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2">{g.summary}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </WorkbenchShell>
+</BaseLayout>

@@ -1,0 +1,109 @@
+---
+import type { ToolDefinition } from '@/data/tools';
+import { withBase, toolUrl } from '@/lib/url';
+
+export interface Props {
+  tool?: ToolDefinition;
+}
+
+const { tool } = Astro.props;
+const site = Astro.site ?? new URL('https://devforge.github.io');
+const homeUrl = new URL(withBase(''), site).toString();
+
+const schemas: Record<string, unknown>[] = [];
+
+if (!tool) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'DevForge',
+    url: homeUrl,
+    description:
+      '100% client-side, Rust & WebAssembly developer utility suite hosted on GitHub Pages.',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${homeUrl}?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  });
+
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'DevForge Developer Workbench',
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    url: homeUrl,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  });
+} else {
+  const currentUrl = new URL(toolUrl(tool.slug), site).toString();
+
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.name,
+    url: currentUrl,
+    description: tool.seoDescription,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires WebAssembly-capable modern browser',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  });
+
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'DevForge',
+        item: homeUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: tool.category,
+        item: homeUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: tool.shortName,
+        item: currentUrl,
+      },
+    ],
+  });
+
+  if (tool.faqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: tool.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+}
+---
+
+{
+  schemas.map((schema) => (
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  ))
+}

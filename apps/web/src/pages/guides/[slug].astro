@@ -1,0 +1,113 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorkbenchShell from '@/components/shell/WorkbenchShell';
+import { DEVELOPER_GUIDES, type GuideDefinition } from '@/data/guides';
+import { getToolBySlug } from '@/data/tools';
+import { toolUrl, withBase } from '@/lib/url';
+
+export function getStaticPaths() {
+  return DEVELOPER_GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideDefinition;
+}
+
+const { guide } = Astro.props;
+const baseUrl = import.meta.env.BASE_URL || '/';
+const site = Astro.site ?? new URL('https://devforge.github.io');
+const canonicalUrl = new URL(withBase(`guides/${guide.slug}/`), site).toString();
+const homeUrl = new URL(withBase(''), site).toString();
+const guidesUrl = new URL(withBase('guides/'), site).toString();
+
+const relatedTools = guide.relatedToolSlugs
+  .map((s) => getToolBySlug(s))
+  .filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: guide.title,
+  description: guide.seoDescription,
+  url: canonicalUrl,
+  author: { '@type': 'Organization', name: 'DevForge' },
+  publisher: { '@type': 'Organization', name: 'DevForge' },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'DevForge', item: homeUrl },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: guidesUrl },
+    { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={guide.seoTitle}
+  description={guide.seoDescription}
+  canonicalPath={`guides/${guide.slug}/`}
+  ogImagePath={`og/guide-${guide.slug}.png`}
+  keywords={guide.keywords}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <WorkbenchShell client:load baseUrl={baseUrl}>
+    <article class="max-w-3xl space-y-8">
+      <header class="space-y-3 border-b border-slate-200 dark:border-zinc-800 pb-6">
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
+          <a href={withBase('guides/')} class="hover:text-indigo-500">Guides</a>
+          <span>/</span>
+          <span class="font-mono text-indigo-500">{guide.category}</span>
+          <span>·</span>
+          <span>{guide.readingMinutes} min read</span>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">
+          {guide.title}
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-zinc-400 leading-relaxed">
+          {guide.summary}
+        </p>
+      </header>
+
+      {
+        guide.sections.map((section) => (
+          <section class="space-y-3">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-zinc-100">{section.heading}</h2>
+            {section.paragraphs.map((p) => (
+              <p class="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">{p}</p>
+            ))}
+            {section.codeSnippet && (
+              <pre class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-950 text-slate-100 p-4 font-mono text-xs overflow-x-auto">{section.codeSnippet}</pre>
+            )}
+          </section>
+        ))
+      }
+
+      <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-500/8 p-6 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-indigo-500">
+          Try Interactive DevForge Tools
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {relatedTools.map((t) => (
+            <a
+              href={toolUrl(t.slug)}
+              class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 p-4 hover:border-indigo-500 transition-colors"
+            >
+              <div class="font-semibold text-sm text-slate-900 dark:text-zinc-100">
+                {t.shortName} →
+              </div>
+              <p class="text-xs text-slate-500 dark:text-zinc-400 mt-1 line-clamp-2">{t.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </aside>
+    </article>
+  </WorkbenchShell>
+</BaseLayout>

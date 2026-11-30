@@ -1,0 +1,9 @@
+packages:
+  - 'apps/*'
+
+allowBuilds:
+  '@resvg/resvg-js': true
+  '@swc/core': true
+  '@tailwindcss/oxide': true
+  esbuild: true
+  sharp: true

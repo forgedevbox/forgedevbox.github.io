@@ -1,0 +1,72 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorkbenchShell from '@/components/shell/WorkbenchShell';
+import { withBase } from '@/lib/url';
+
+const baseUrl = import.meta.env.BASE_URL || '/';
+---
+
+<BaseLayout
+  title="Privacy & Security Architecture — DevForge"
+  description="How DevForge guarantees 100% client-side developer utilities using static GitHub Pages hosting, strict CSP connect-src 'self', Rust/WASM sandboxing, and ammonia XSS protection."
+  canonicalPath="privacy/"
+  ogImagePath="og/home.png"
+>
+  <WorkbenchShell client:load baseUrl={baseUrl}>
+    <article class="max-w-3xl space-y-6">
+      <header class="space-y-2">
+        <span class="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          Verifiable Zero-Backend Architecture
+        </span>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-zinc-50">
+          Privacy &amp; Security Guarantees
+        </h1>
+        <p class="text-sm text-slate-600 dark:text-zinc-400">
+          DevForge is designed so you do not have to trust marketing claims — you can verify them
+          yourself in seconds.
+        </p>
+      </header>
+
+      <section class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-3">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100">
+          1. Strict Content Security Policy (CSP)
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+          Every DevForge page enforces <code class="font-mono">connect-src 'self'</code> and{' '}
+          <code class="font-mono">object-src 'none'</code>. Open your browser DevTools Network tab
+          while pasting a JWT, JSON payload, or local file — zero requests leave your device.
+        </p>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-3">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100">
+          2. Sensitive Mode for Secrets &amp; Tokens
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+          Tools handling authentication tokens or secrets (JWT Decoder, Hash Generator) never write
+          your inputs to <code class="font-mono">localStorage</code> or browser URL history.
+        </p>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 space-y-3">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100">
+          3. Rust Memory Safety, Ammonia Sanitization &amp; ReDoS Immunity
+        </h2>
+        <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+          Markdown previews are sanitized in Rust with <code class="font-mono">ammonia</code> before
+          reaching the DOM, and regular expressions run on Rust's linear-time finite-automata engine
+          to prevent catastrophic backtracking freezes.
+        </p>
+      </section>
+
+      <div>
+        <a
+          href={withBase('')}
+          class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-xs font-semibold text-white"
+        >
+          ← Back to All Tools
+        </a>
+      </div>
+    </article>
+  </WorkbenchShell>
+</BaseLayout>

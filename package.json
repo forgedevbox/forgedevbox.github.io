@@ -1,0 +1,24 @@
+{
+  "name": "devforge",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "description": "DevForge — 100% client-side, Rust/WASM-powered developer utility platform for GitHub Pages",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter @devforge/web dev",
+    "wasm:build": "node scripts/build-wasm.mjs",
+    "wasm:build:dev": "node scripts/build-wasm.mjs --dev",
+    "build": "pnpm wasm:build && pnpm --filter @devforge/web build",
+    "preview": "pnpm --filter @devforge/web preview",
+    "check": "pnpm --filter @devforge/web check",
+    "test:rust": "cargo test --manifest-path crates/Cargo.toml --workspace",
+    "test:web": "pnpm --filter @devforge/web test",
+    "test:e2e": "pnpm --filter @devforge/web test:e2e",
+    "test": "pnpm test:rust && pnpm test:web"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

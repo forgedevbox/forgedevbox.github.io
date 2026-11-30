@@ -1,0 +1,72 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@/styles/global.css';
+
+import SeoHead from '@/components/seo/SeoHead.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import type { ToolDefinition } from '@/data/tools';
+import { withBase } from '@/lib/url';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  ogImagePath: string;
+  keywords?: string[];
+  noindex?: boolean;
+  tool?: ToolDefinition;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogImagePath,
+  keywords,
+  noindex,
+  tool,
+} = Astro.props;
+
+const swPath = withBase('sw.js');
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      ogImagePath={ogImagePath}
+      keywords={keywords}
+      noindex={noindex}
+    />
+    <JsonLd tool={tool} />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('devforge-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = saved || (prefersDark ? 'dark' : 'dark');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+    <slot />
+    <script is:inline define:vars={{ swPath }}>
+      if ('serviceWorker' in navigator && window.location.hostname !== 'localhost') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register(swPath).catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

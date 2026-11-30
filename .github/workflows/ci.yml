@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  rust:
+    name: Rust Tests & Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+      - name: Check formatting
+        run: cargo fmt --manifest-path crates/Cargo.toml --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --manifest-path crates/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path crates/Cargo.toml --workspace
+
+  web:
+    name: WASM + Astro Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install web dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+      - name: Build WASM packages
+        run: pnpm wasm:build
+      - name: Typecheck & Astro check
+        run: pnpm check
+      - name: Run unit tests
+        run: pnpm test:web
+      - name: Build static site
+        run: pnpm --filter @devforge/web build
+      - name: Install Playwright Chromium
+        run: pnpm --filter @devforge/web exec playwright install --with-deps chromium
+      - name: Run E2E tests
+        run: pnpm test:e2e

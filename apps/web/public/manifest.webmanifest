@@ -1,0 +1,17 @@
+{
+  "name": "DevForge — Client-Side Developer Workbench",
+  "short_name": "DevForge",
+  "description": "Fast, 100% client-side Rust & WebAssembly developer tools: JSON Formatter, JWT Decoder, Markdown Previewer, Diff, Hash, Regex, Base64, and URL Parser.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { WAVE1_TOOLS } from '@/data/tools';
+import { toolUrl, withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  title="Page Not Found — DevForge"
+  description="The requested DevForge tool route was not found."
+  canonicalPath="404.html"
+  ogImagePath="og/home.png"
+  noindex={true}
+>
+  <main class="min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-lg w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-8 text-center space-y-5">
+      <div class="font-mono text-4xl font-bold text-indigo-500">404</div>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-zinc-100">Route Not Found</h1>
+      <p class="text-sm text-slate-600 dark:text-zinc-400">
+        That path does not exist on DevForge. Jump directly to any Wave 1 utility below:
+      </p>
+      <div class="flex flex-wrap justify-center gap-2 pt-2">
+        <a
+          href={withBase('')}
+          class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white"
+        >
+          Home
+        </a>
+        {WAVE1_TOOLS.map((t) => (
+          <a
+            href={toolUrl(t.slug)}
+            class="rounded-lg border border-slate-200 dark:border-zinc-700 px-3 py-1.5 text-xs text-slate-700 dark:text-zinc-300 hover:border-indigo-500"
+          >
+            {t.shortName}
+          </a>
+        ))}
+      </div>
+    </div>
+  </main>
+</BaseLayout>

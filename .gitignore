@@ -1,0 +1,24 @@
+# Dependencies & Build Artifacts
+node_modules/
+.pnpm-store/
+apps/web/dist/
+apps/web/.astro/
+apps/web/src/wasm/pkg-core/
+apps/web/src/wasm/pkg-markdown/
+apps/web/src/wasm/pkg-regex/
+
+# Rust Target
+crates/target/
+**/target/
+
+# Testing & Reports
+coverage/
+playwright-report/
+test-results/
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

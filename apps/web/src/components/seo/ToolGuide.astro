@@ -1,0 +1,115 @@
+---
+import type { ToolDefinition } from '@/data/tools';
+import { getToolBySlug } from '@/data/tools';
+import { toolUrl } from '@/lib/url';
+
+export interface Props {
+  tool: ToolDefinition;
+}
+
+const { tool } = Astro.props;
+const related = tool.relatedSlugs
+  .map((s) => getToolBySlug(s))
+  .filter((t): t is ToolDefinition => Boolean(t));
+---
+
+<section class="mt-10 border-t border-slate-200 dark:border-zinc-800 pt-8 space-y-8">
+  <div class="grid gap-6 lg:grid-cols-2">
+    <article class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6">
+      <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 mb-3">
+        How {tool.shortName} Works
+      </h2>
+      <ul class="space-y-2.5 text-sm text-slate-600 dark:text-zinc-400 list-disc pl-5">
+        {tool.howItWorks.map((item) => <li>{item}</li>)}
+      </ul>
+    </article>
+
+    <article class="rounded-xl border border-emerald-200/80 dark:border-emerald-900/50 bg-emerald-50/60 dark:bg-emerald-950/20 p-6">
+      <h2 class="text-lg font-semibold text-emerald-900 dark:text-emerald-300 mb-2">
+        100% Client-Side Privacy Architecture
+      </h2>
+      <p class="text-sm text-emerald-800 dark:text-emerald-200/80 leading-relaxed mb-3">
+        {tool.securityNote}
+      </p>
+      <div class="text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-white/70 dark:bg-zinc-900/80 border border-emerald-200 dark:border-emerald-900/60 rounded-lg px-3 py-2">
+        Engine: {tool.engineBadge} · CSP: connect-src 'self'
+      </div>
+    </article>
+  </div>
+
+  {
+    tool.commonErrors.length > 0 && (
+      <article class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 mb-4">
+          Common Errors &amp; How to Fix Them
+        </h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          {tool.commonErrors.map((err) => (
+            <div class="rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 p-4">
+              <div class="font-mono text-xs text-rose-600 dark:text-rose-400 font-semibold mb-1.5">
+                {err.symptom}
+              </div>
+              <p class="text-xs text-slate-600 dark:text-zinc-400 mb-2">
+                <strong class="text-slate-800 dark:text-zinc-200">Cause:</strong> {err.cause}
+              </p>
+              <p class="text-xs text-slate-700 dark:text-zinc-300">
+                <strong class="text-indigo-600 dark:text-indigo-400">Fix:</strong> {err.fix}
+              </p>
+            </div>
+          ))}
+        </div>
+      </article>
+    )
+  }
+
+  {
+    tool.faqs.length > 0 && (
+      <article class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6">
+        <h2 class="text-lg font-semibold text-slate-900 dark:text-zinc-100 mb-4">
+          Frequently Asked Questions
+        </h2>
+        <div class="divide-y divide-slate-200 dark:divide-zinc-800">
+          {tool.faqs.map((faq) => (
+            <details class="group py-3">
+              <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-slate-900 dark:text-zinc-100">
+                <span>{faq.question}</span>
+                <span class="ml-4 text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+              </summary>
+              <p class="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </article>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <nav aria-label="Related developer tools">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 mb-3">
+          Related DevForge Utilities
+        </h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          {related.map((rel) => (
+            <a
+              href={toolUrl(rel.slug)}
+              class="group rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-4 hover:border-indigo-500 dark:hover:border-indigo-500 transition-colors"
+            >
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-medium text-sm text-slate-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                  {rel.shortName}
+                </span>
+                <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+                  {rel.badge}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-zinc-400 line-clamp-2">{rel.tagline}</p>
+            </a>
+          ))}
+        </div>
+      </nav>
+    )
+  }
+</section>
