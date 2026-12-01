@@ -17,6 +17,7 @@ const UrlParserTool = lazy(() => import('@/tools/UrlParserTool'));
 const GzipBrotliTool = lazy(() => import('@/tools/GzipBrotliTool'));
 const CronParserTool = lazy(() => import('@/tools/CronParserTool'));
 const ColorContrastTool = lazy(() => import('@/tools/ColorContrastTool'));
+const ImageCompressorTool = lazy(() => import('@/tools/ImageCompressorTool'));
 
 function ToolFallback() {
   return (
@@ -61,6 +62,8 @@ function renderTool(slug: string) {
       return <CronParserTool />;
     case 'color-contrast-converter':
       return <ColorContrastTool />;
+    case 'image-compressor':
+      return <ImageCompressorTool />;
     default:
       return <div>Tool not found: {slug}</div>;
   }

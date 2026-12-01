@@ -17,6 +17,7 @@ const TOOL_SLUGS = [
   'gzip-brotli-compressor',
   'cron-parser',
   'color-contrast-converter',
+  'image-compressor',
 ];
 
 const GUIDE_SLUGS = [
@@ -65,7 +66,7 @@ test('home page renders SEO metadata, zero console errors, zero external request
   expect(errors).toEqual([]);
 });
 
-test('all 16 tools and 4 guides render static SEO content, JSON-LD, and OG images', async ({
+test('all 17 tools and 4 guides render static SEO content, JSON-LD, and OG images', async ({
   page,
   request,
 }) => {
@@ -148,6 +149,15 @@ test('Wave 1 & Wave 2 tools execute live via Rust WASM Web Workers', async ({ pa
 
   await page.goto('/tools/color-contrast-converter/');
   await expect(page.getByText(/WCAG 2\.1 Contrast Ratio/)).toBeVisible({ timeout: 10_000 });
+
+  await page.goto('/tools/image-compressor/');
+  await expect(page.getByText(/forgedevbox-sample\.png →/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('960×540 → 960×540')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'JPEG', exact: true }).click();
+  await expect(page.getByText('forgedevbox-sample.jpg')).toBeVisible({ timeout: 10_000 });
+  await page.getByLabel('Resize mode').selectOption('percentage');
+  await page.getByLabel('Scale percentage').fill('50');
+  await expect(page.getByText('960×540 → 480×270')).toBeVisible({ timeout: 10_000 });
 });
 
 test('persists tool inputs and options across sidebar navigation and reload without storing secrets in localStorage', async ({

@@ -20,7 +20,7 @@ const cards: OgCardData[] = [
     slug: 'home',
     title: 'ForgeDevBox',
     subtitle: '100% Client-Side, Rust & WebAssembly Developer Workbench',
-    badge: '16 Tools · Zero Uploads',
+    badge: '17 Tools · Zero Uploads',
     category: 'All-in-One Developer Platform',
   },
   ...ALL_TOOLS.map((t) => ({

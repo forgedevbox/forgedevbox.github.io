@@ -908,6 +908,64 @@ MAX_RETRY_COUNT`,
     ],
     relatedSlugs: ['base64-encoder-decoder', 'markdown-previewer', 'json-formatter'],
   },
+  {
+    slug: 'image-compressor',
+    name: 'Image Compressor, Resizer & Format Converter (WebP / JPEG / PNG)',
+    shortName: 'Image Compressor',
+    category: 'Encoders & Web',
+    badge: 'Local Canvas',
+    wave: 2,
+    tagline:
+      'Compress, resize, strip EXIF metadata, and convert PNG, JPEG, WebP, SVG, and AVIF images locally with zero uploads.',
+    seoTitle: 'Offline Image Compressor & PNG/WebP/JPEG Converter — ForgeDevBox',
+    seoDescription:
+      'Compress and resize images or convert PNG, JPEG, WebP, SVG, and AVIF locally in your browser. Automatically strips EXIF/GPS metadata with zero server uploads.',
+    keywords: [
+      'image compressor online',
+      'png to webp converter',
+      'compress jpeg offline',
+      'strip exif metadata',
+      'resize image client side',
+      'svg to png converter',
+    ],
+    h1: 'Image Compressor & Format Converter',
+    privacySensitive: false,
+    engineBadge: 'Browser OffscreenCanvas / Native Codecs',
+    sampleLabel: 'Load Sample Graphic',
+    sampleInput: 'forgedevbox-sample.png',
+    howItWorks: [
+      'Decodes PNG, JPEG, WebP, SVG, GIF, or AVIF images in browser memory using createImageBitmap and OffscreenCanvas without uploading a single byte.',
+      'Re-encodes directly into WebP, JPEG, or PNG at your chosen quality and dimensions, automatically stripping hidden EXIF camera and GPS metadata.',
+      'Supports batch drag-and-drop, side-by-side visual comparison, 1-click Data URI copy, and handoff into the Base64 converter.',
+    ],
+    commonErrors: [
+      {
+        symptom: 'Converted PNG is larger than original PNG or WebP',
+        cause: 'Browser Canvas PNG encoding is lossless and ignores the lossy quality slider.',
+        fix: 'Switch output format to WebP for the smallest file sizes with transparency support, or scale down dimensions.',
+      },
+      {
+        symptom: 'Transparent background turned white in JPEG output',
+        cause: 'JPEG does not support alpha transparency.',
+        fix: 'Pick your preferred Alpha BG fill color when targeting JPEG, or switch output format to WebP or PNG.',
+      },
+    ],
+    securityNote:
+      'Images never leave your device. Re-encoding via Canvas also strips EXIF location, camera serials, and timestamps automatically.',
+    faqs: [
+      {
+        question: 'Does this upload my photos or screenshots to a server?',
+        answer:
+          'Never. All decoding, resizing, and compression run locally inside your browser using native Canvas codecs.',
+      },
+      {
+        question: 'Does converting an image remove EXIF and GPS metadata?',
+        answer:
+          'Yes. Drawing the pixels onto a fresh Canvas and exporting a new WebP, JPEG, or PNG strips all embedded EXIF, IPTC, and GPS tags.',
+      },
+    ],
+    relatedSlugs: ['base64-encoder-decoder', 'color-contrast-converter', 'gzip-brotli-compressor'],
+  },
 ];
 
 export const TOOL_CATEGORIES: ToolCategory[] = [

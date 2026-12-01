@@ -5,10 +5,10 @@ import { verifyJwtSignatureLocal } from '@/lib/jwtVerify';
 import { toolUrl, withBase } from '@/lib/url';
 
 describe('Wave 1 & Wave 2 SEO & Tool Registry', () => {
-  it('defines 16 unique tools with complete SEO metadata and FAQs', () => {
-    expect(ALL_TOOLS).toHaveLength(16);
+  it('defines 17 unique tools with complete SEO metadata and FAQs', () => {
+    expect(ALL_TOOLS).toHaveLength(17);
     const slugs = new Set(ALL_TOOLS.map((t) => t.slug));
-    expect(slugs.size).toBe(16);
+    expect(slugs.size).toBe(17);
 
     for (const tool of ALL_TOOLS) {
       expect(tool.seoTitle.length).toBeGreaterThan(20);
