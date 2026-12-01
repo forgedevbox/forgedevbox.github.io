@@ -137,7 +137,9 @@ fn looks_like_uuid(trimmed: &str) -> bool {
         && parts[2].len() == 4
         && parts[3].len() == 4
         && parts[4].len() == 12
-        && parts.iter().all(|p| p.bytes().all(|b| b.is_ascii_hexdigit()))
+        && parts
+            .iter()
+            .all(|p| p.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 fn looks_like_ulid(trimmed: &str) -> bool {
@@ -245,9 +247,7 @@ pub fn detect_input(raw: &str) -> Vec<SmartDetection> {
         });
     }
 
-    if (trimmed.len() == 10 || trimmed.len() == 13)
-        && trimmed.bytes().all(|b| b.is_ascii_digit())
-    {
+    if (trimmed.len() == 10 || trimmed.len() == 13) && trimmed.bytes().all(|b| b.is_ascii_digit()) {
         matches.push(SmartDetection {
             slug: "uuid-timestamp-converter".into(),
             label: "Timestamp Converter".into(),
@@ -391,7 +391,9 @@ mod tests {
     #[test]
     fn detects_base64_text() {
         let detections = detect_input("SGVsbG8sIERldkZvcmdlIFdBU00h");
-        assert!(detections.iter().any(|d| d.slug == "base64-encoder-decoder"));
+        assert!(detections
+            .iter()
+            .any(|d| d.slug == "base64-encoder-decoder"));
     }
 
     #[test]
@@ -401,10 +403,7 @@ mod tests {
             detect_input("SELECT id, email FROM users WHERE active = true")[0].slug,
             "sql-formatter"
         );
-        assert_eq!(
-            detect_input("#4f46e5")[0].slug,
-            "color-contrast-converter"
-        );
+        assert_eq!(detect_input("#4f46e5")[0].slug, "color-contrast-converter");
         assert_eq!(
             detect_input("550e8400-e29b-41d4-a716-446655440000")[0].slug,
             "uuid-timestamp-converter"

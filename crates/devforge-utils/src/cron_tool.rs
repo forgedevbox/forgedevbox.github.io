@@ -44,7 +44,9 @@ fn build_human_description(fields: &[&str]) -> String {
     let (sec, min, hr, dom, mon, dow) = if fields.len() == 5 {
         ("0", fields[0], fields[1], fields[2], fields[3], fields[4])
     } else {
-        (fields[0], fields[1], fields[2], fields[3], fields[4], fields[5])
+        (
+            fields[0], fields[1], fields[2], fields[3], fields[4], fields[5],
+        )
     };
 
     if min == "*" && hr == "*" && dom == "*" && mon == "*" && dow == "*" {
@@ -83,11 +85,17 @@ fn build_human_description(fields: &[&str]) -> String {
         parts.push(format!("on day {dom} of month"));
     }
     if mon != "*" {
-        parts.push(format!("in {}", describe_field(mon, "month", Some(&months))));
+        parts.push(format!(
+            "in {}",
+            describe_field(mon, "month", Some(&months))
+        ));
     }
     if dow != "*" && dow != "?" {
         let day_desc = if let Ok(idx) = dow.parse::<usize>() {
-            weekdays.get(idx).map(|s| (*s).to_string()).unwrap_or_else(|| dow.to_string())
+            weekdays
+                .get(idx)
+                .map(|s| (*s).to_string())
+                .unwrap_or_else(|| dow.to_string())
         } else {
             format!("weekday(s) {dow}")
         };
@@ -97,11 +105,7 @@ fn build_human_description(fields: &[&str]) -> String {
     parts.join(", ")
 }
 
-pub fn analyze_cron(
-    expr: &str,
-    now_ms: i64,
-    count: usize,
-) -> Result<CronAnalysis, ToolError> {
+pub fn analyze_cron(expr: &str, now_ms: i64, count: usize) -> Result<CronAnalysis, ToolError> {
     let fields: Vec<&str> = expr.split_whitespace().collect();
     if fields.len() < 5 || fields.len() > 7 {
         return Err(ToolError::new(

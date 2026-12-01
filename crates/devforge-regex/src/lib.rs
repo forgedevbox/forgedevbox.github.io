@@ -151,8 +151,9 @@ pub fn regex_test(
 ) -> Result<String, JsValue> {
     let out = run_regex(pattern, text, flags, replacement.as_deref())
         .map_err(|e| JsValue::from_str(&e.to_json_string()))?;
-    serde_json::to_string(&out)
-        .map_err(|e| JsValue::from_str(&ToolError::new("SERIALIZE", e.to_string()).to_json_string()))
+    serde_json::to_string(&out).map_err(|e| {
+        JsValue::from_str(&ToolError::new("SERIALIZE", e.to_string()).to_json_string())
+    })
 }
 
 #[cfg(test)]

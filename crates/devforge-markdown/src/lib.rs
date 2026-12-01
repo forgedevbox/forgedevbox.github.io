@@ -209,8 +209,9 @@ pub fn render_markdown(input: &str) -> MarkdownRenderOutput {
 #[wasm_bindgen]
 pub fn markdown_render(input: &str) -> Result<String, JsValue> {
     let out = render_markdown(input);
-    serde_json::to_string(&out)
-        .map_err(|e| JsValue::from_str(&ToolError::new("SERIALIZE", e.to_string()).to_json_string()))
+    serde_json::to_string(&out).map_err(|e| {
+        JsValue::from_str(&ToolError::new("SERIALIZE", e.to_string()).to_json_string())
+    })
 }
 
 #[cfg(test)]

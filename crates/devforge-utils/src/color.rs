@@ -254,10 +254,7 @@ pub fn parse_color_rgb(raw: &str) -> Result<(u8, u8, u8), ToolError> {
         .and_then(|rest| rest.strip_suffix(')'))
     {
         let cleaned = inner.replace(',', " ");
-        let parts: Vec<&str> = cleaned
-            .split_whitespace()
-            .map(str::trim)
-            .collect();
+        let parts: Vec<&str> = cleaned.split_whitespace().map(str::trim).collect();
         if parts.len() >= 3 {
             let l_pct = if let Some(p) = parts[0].strip_suffix('%') {
                 p.parse::<f64>().unwrap_or(50.0)
@@ -265,14 +262,19 @@ pub fn parse_color_rgb(raw: &str) -> Result<(u8, u8, u8), ToolError> {
                 parts[0].parse::<f64>().unwrap_or(0.5) * 100.0
             };
             let c = parts[1].parse::<f64>().unwrap_or(0.1);
-            let h = parts[2].trim_end_matches("deg").parse::<f64>().unwrap_or(0.0);
+            let h = parts[2]
+                .trim_end_matches("deg")
+                .parse::<f64>()
+                .unwrap_or(0.0);
             return Ok(oklch_to_rgb(l_pct, c, h));
         }
     }
 
     Err(ToolError::new(
         "COLOR_PARSE",
-        format!("Unsupported color syntax: '{raw}'. Try #4f46e5, rgb(...), hsl(...), or oklch(...)."),
+        format!(
+            "Unsupported color syntax: '{raw}'. Try #4f46e5, rgb(...), hsl(...), or oklch(...)."
+        ),
     ))
 }
 
@@ -296,9 +298,8 @@ pub fn analyze_color(raw: &str) -> Result<ColorAnalysis, ToolError> {
         )
     };
 
-    let luminance = 0.2126 * srgb_to_linear(rf)
-        + 0.7152 * srgb_to_linear(gf)
-        + 0.0722 * srgb_to_linear(bf);
+    let luminance =
+        0.2126 * srgb_to_linear(rf) + 0.7152 * srgb_to_linear(gf) + 0.0722 * srgb_to_linear(bf);
 
     Ok(ColorAnalysis {
         hex,
