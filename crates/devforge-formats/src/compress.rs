@@ -84,8 +84,7 @@ pub fn compress_text(
 fn decode_payload_bytes(input: &str, encoding: &str) -> Result<Vec<u8>, ToolError> {
     let cleaned: String = input.chars().filter(|c| !c.is_whitespace()).collect();
     if encoding.eq_ignore_ascii_case("hex") {
-        return hex::decode(&cleaned)
-            .map_err(|e| ToolError::new("HEX_DECODE", e.to_string()));
+        return hex::decode(&cleaned).map_err(|e| ToolError::new("HEX_DECODE", e.to_string()));
     }
     if encoding.eq_ignore_ascii_case("auto")
         && cleaned.len() % 2 == 0

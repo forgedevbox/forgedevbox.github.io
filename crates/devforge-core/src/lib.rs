@@ -50,30 +50,19 @@ pub fn json_query(input: &str, query: &str, indent: usize) -> Result<String, JsV
 }
 
 #[wasm_bindgen]
-pub fn base64_encode_text(
-    input: &str,
-    url_safe: bool,
-    no_pad: bool,
-    wrap_76: bool,
-) -> String {
+pub fn base64_encode_text(input: &str, url_safe: bool, no_pad: bool, wrap_76: bool) -> String {
     encoding::encode_base64(input.as_bytes(), url_safe, no_pad, wrap_76)
 }
 
 #[wasm_bindgen]
-pub fn base64_encode_bytes(
-    bytes: &[u8],
-    url_safe: bool,
-    no_pad: bool,
-    wrap_76: bool,
-) -> String {
+pub fn base64_encode_bytes(bytes: &[u8], url_safe: bool, no_pad: bool, wrap_76: bool) -> String {
     encoding::encode_base64(bytes, url_safe, no_pad, wrap_76)
 }
 
 #[wasm_bindgen]
 pub fn base64_decode_text(input: &str) -> Result<String, JsValue> {
     let bytes = encoding::decode_base64(input).map_err(to_js_err)?;
-    String::from_utf8(bytes)
-        .map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
+    String::from_utf8(bytes).map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
 }
 
 #[wasm_bindgen]
@@ -89,8 +78,7 @@ pub fn base32_encode_text(input: &str) -> String {
 #[wasm_bindgen]
 pub fn base32_decode_text(input: &str) -> Result<String, JsValue> {
     let bytes = encoding::decode_base32(input).map_err(to_js_err)?;
-    String::from_utf8(bytes)
-        .map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
+    String::from_utf8(bytes).map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
 }
 
 #[wasm_bindgen]
@@ -101,8 +89,7 @@ pub fn base58_encode_text(input: &str) -> String {
 #[wasm_bindgen]
 pub fn base58_decode_text(input: &str) -> Result<String, JsValue> {
     let bytes = encoding::decode_base58(input).map_err(to_js_err)?;
-    String::from_utf8(bytes)
-        .map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
+    String::from_utf8(bytes).map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
 }
 
 #[wasm_bindgen]
@@ -113,8 +100,7 @@ pub fn hex_encode_text(input: &str, uppercase: bool) -> String {
 #[wasm_bindgen]
 pub fn hex_decode_text(input: &str) -> Result<String, JsValue> {
     let bytes = encoding::decode_hex(input).map_err(to_js_err)?;
-    String::from_utf8(bytes)
-        .map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
+    String::from_utf8(bytes).map_err(|e| to_js_err(ToolError::new("UTF8_ERROR", e.to_string())))
 }
 
 #[wasm_bindgen]

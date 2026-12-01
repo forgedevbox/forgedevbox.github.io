@@ -73,10 +73,7 @@ fn parse_xml_to_value(input: &str) -> Result<Value, ToolError> {
                 }
             }
             Ok(Event::Text(e)) => {
-                let txt = e
-                    .unescape()
-                    .map(|c| c.into_owned())
-                    .unwrap_or_default();
+                let txt = e.unescape().map(|c| c.into_owned()).unwrap_or_default();
                 if let Some(top) = stack.last_mut() {
                     if !top.text.is_empty() && !txt.is_empty() {
                         top.text.push(' ');
@@ -152,7 +149,10 @@ fn write_xml_element(
     let safe_tag = if tag.is_empty() || tag.starts_with(|c: char| c.is_ascii_digit()) {
         format!("item_{tag}")
     } else {
-        tag.replace(|c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-', "_")
+        tag.replace(
+            |c: char| !c.is_ascii_alphanumeric() && c != '_' && c != '-',
+            "_",
+        )
     };
 
     match val {
@@ -226,7 +226,9 @@ fn serialize_value_to_xml(val: &Value, indent: usize) -> Result<String, ToolErro
     }
     let bytes = writer.into_inner().into_inner();
     let body = String::from_utf8(bytes).map_err(|e| ToolError::new("UTF8_ERROR", e.to_string()))?;
-    Ok(format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{body}"))
+    Ok(format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{body}"
+    ))
 }
 
 fn parse_csv_scalar(cell: &str) -> Value {
@@ -383,9 +385,7 @@ fn serialize_value_to_env(val: &Value) -> Result<String, ToolError> {
 
     let mut lines = Vec::with_capacity(flat.len());
     for (k, v) in flat {
-        let env_key = k
-            .replace(['.', '-', ' '], "_")
-            .to_ascii_uppercase();
+        let env_key = k.replace(['.', '-', ' '], "_").to_ascii_uppercase();
         let raw_val = match v {
             Value::String(s) => s,
             Value::Null => String::new(),
@@ -412,8 +412,8 @@ pub fn parse_format(input: &str, format: &str) -> Result<Value, ToolError> {
         "yaml" | "yml" => serde_yaml_ng::from_str::<Value>(input)
             .map_err(|e| ToolError::new("YAML_PARSE", e.to_string())),
         "toml" => {
-            let tv: toml::Value = toml::from_str(input)
-                .map_err(|e| ToolError::new("TOML_PARSE", e.to_string()))?;
+            let tv: toml::Value =
+                toml::from_str(input).map_err(|e| ToolError::new("TOML_PARSE", e.to_string()))?;
             serde_json::to_value(tv).map_err(|e| ToolError::new("TOML_CONVERT", e.to_string()))
         }
         "xml" => parse_xml_to_value(input),
@@ -450,8 +450,7 @@ pub fn serialize_format(value: &Value, format: &str, indent: usize) -> Result<St
             };
             let tv: toml::Value = serde_json::from_value(root_obj)
                 .map_err(|e| ToolError::new("TOML_CONVERT", e.to_string()))?;
-            toml::to_string_pretty(&tv)
-                .map_err(|e| ToolError::new("TOML_SERIALIZE", e.to_string()))
+            toml::to_string_pretty(&tv).map_err(|e| ToolError::new("TOML_SERIALIZE", e.to_string()))
         }
         "xml" => serialize_value_to_xml(value, indent),
         "csv" => serialize_value_to_csv(value),

@@ -143,7 +143,10 @@ pub fn encode_url_component(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for &b in input.as_bytes() {
         let unreserved = b.is_ascii_alphanumeric()
-            || matches!(b, b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')');
+            || matches!(
+                b,
+                b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')'
+            );
         if unreserved {
             out.push(b as char);
         } else {
@@ -183,8 +186,12 @@ pub fn decode_url_component(input: &str, plus_as_space: bool) -> Result<String, 
         }
     }
 
-    String::from_utf8(raw)
-        .map_err(|e| ToolError::new("UTF8_ERROR", format!("Decoded bytes are not valid UTF-8: {e}")))
+    String::from_utf8(raw).map_err(|e| {
+        ToolError::new(
+            "UTF8_ERROR",
+            format!("Decoded bytes are not valid UTF-8: {e}"),
+        )
+    })
 }
 
 #[cfg(test)]

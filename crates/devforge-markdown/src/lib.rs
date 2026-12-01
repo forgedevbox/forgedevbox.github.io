@@ -140,8 +140,10 @@ pub fn render_markdown(input: &str) -> MarkdownRenderOutput {
                 }
                 let escaped_lang = escape_html(lang);
                 events_out.push(Event::Html(
-                    format!("<pre data-lang=\"{escaped_lang}\"><code data-lang=\"{escaped_lang}\">")
-                        .into(),
+                    format!(
+                        "<pre data-lang=\"{escaped_lang}\"><code data-lang=\"{escaped_lang}\">"
+                    )
+                    .into(),
                 ));
             }
             Event::End(TagEnd::CodeBlock) => {

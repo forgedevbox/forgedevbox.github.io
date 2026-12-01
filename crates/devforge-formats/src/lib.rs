@@ -25,11 +25,7 @@ pub fn formats_convert(
 }
 
 #[wasm_bindgen]
-pub fn json_codegen(
-    json_input: &str,
-    target: &str,
-    root_name: &str,
-) -> Result<String, JsValue> {
+pub fn json_codegen(json_input: &str, target: &str, root_name: &str) -> Result<String, JsValue> {
     codegen::generate_code(json_input, target, root_name).map_err(to_js_err)
 }
 

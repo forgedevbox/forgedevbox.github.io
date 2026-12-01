@@ -70,7 +70,9 @@ impl CodegenCtx {
         if set.len() == 1 {
             return set.into_iter().next().unwrap_or(InferredType::Any);
         }
-        if set.len() == 2 && set.contains(&InferredType::Integer) && set.contains(&InferredType::Float)
+        if set.len() == 2
+            && set.contains(&InferredType::Integer)
+            && set.contains(&InferredType::Float)
         {
             return InferredType::Float;
         }
@@ -280,11 +282,7 @@ fn value_to_json_schema(val: &Value) -> Value {
     Value::Object(map)
 }
 
-pub fn generate_code(
-    json_input: &str,
-    target: &str,
-    root_name: &str,
-) -> Result<String, ToolError> {
+pub fn generate_code(json_input: &str, target: &str, root_name: &str) -> Result<String, ToolError> {
     let root_val: Value = serde_json::from_str(json_input).map_err(|e| {
         ToolError::with_location("JSON_SYNTAX", e.to_string(), e.line(), e.column())
     })?;
@@ -402,10 +400,7 @@ pub fn generate_code(
                 let mut block = format!("type {name} struct {{\n");
                 for (k, ty, _) in fields {
                     let go_field = k.to_pascal_case();
-                    block.push_str(&format!(
-                        "\t{go_field} {} `json:\"{k}\"`\n",
-                        go_type(ty)
-                    ));
+                    block.push_str(&format!("\t{go_field} {} `json:\"{k}\"`\n", go_type(ty)));
                 }
                 block.push('}');
                 out.push(block);
@@ -624,11 +619,7 @@ fn validate_node(
                     );
                 }
             }
-            if schema
-                .get("additionalProperties")
-                .and_then(|v| v.as_bool())
-                == Some(false)
-            {
+            if schema.get("additionalProperties").and_then(|v| v.as_bool()) == Some(false) {
                 for k in obj.keys() {
                     if !props.contains_key(k) {
                         errors.push(SchemaValidationIssue {
