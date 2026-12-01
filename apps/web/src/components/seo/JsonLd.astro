@@ -7,7 +7,7 @@ export interface Props {
 }
 
 const { tool } = Astro.props;
-const site = Astro.site ?? new URL('https://devforge.github.io');
+const site = Astro.site ?? new URL('https://forgedevbox.github.io');
 const homeUrl = new URL(withBase(''), site).toString();
 
 const schemas: Record<string, unknown>[] = [];
@@ -16,7 +16,7 @@ if (!tool) {
   schemas.push({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'DevForge',
+    name: 'ForgeDevBox',
     url: homeUrl,
     description:
       '100% client-side, Rust & WebAssembly developer utility suite hosted on GitHub Pages.',
@@ -30,7 +30,7 @@ if (!tool) {
   schemas.push({
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'DevForge Developer Workbench',
+    name: 'ForgeDevBox Developer Workbench',
     applicationCategory: 'DeveloperApplication',
     operatingSystem: 'Any',
     url: homeUrl,
@@ -67,7 +67,7 @@ if (!tool) {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'DevForge',
+        name: 'ForgeDevBox',
         item: homeUrl,
       },
       {

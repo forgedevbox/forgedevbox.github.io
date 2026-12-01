@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import wasm from 'vite-plugin-wasm';
 
-const siteUrl = process.env.SITE_URL || 'https://devforge.github.io';
+const siteUrl = process.env.SITE_URL || 'https://forgedevbox.github.io';
 const rawBase = process.env.BASE_PATH || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
@@ -14,6 +14,10 @@ export default defineConfig({
   base,
   output: 'static',
   trailingSlash: 'always',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [
     react(),
     sitemap({

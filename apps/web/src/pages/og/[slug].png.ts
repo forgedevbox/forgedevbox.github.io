@@ -18,7 +18,7 @@ interface OgCardData {
 const cards: OgCardData[] = [
   {
     slug: 'home',
-    title: 'DevForge',
+    title: 'ForgeDevBox',
     subtitle: '100% Client-Side, Rust & WebAssembly Developer Workbench',
     badge: '16 Tools · Zero Uploads',
     category: 'All-in-One Developer Platform',
@@ -105,7 +105,7 @@ export const GET: APIRoute = async ({ props }) => {
                       fontWeight: 700,
                       color: '#818cf8',
                     },
-                    children: '</> DevForge',
+                    children: '</> ForgeDevBox',
                   },
                 },
                 {

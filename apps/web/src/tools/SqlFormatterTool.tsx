@@ -8,19 +8,24 @@ import {
 } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callUtilsWorker } from '@/wasm/client';
 
 export default function SqlFormatterTool() {
   const tool = getToolBySlug('sql-formatter')!;
-  const [input, setInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('sql-formatter', {
+    input: tool.sampleInput,
+    indentType: '2' as '2' | '4' | 'tab',
+    uppercase: true,
+  });
+  const { input, indentType, uppercase } = state;
+
   const [output, setOutput] = useState('');
-  const [indentType, setIndentType] = useState<'2' | '4' | 'tab'>('2');
-  const [uppercase, setUppercase] = useState(true);
 
   useEffect(() => {
     const handed = consumeHandoff('sql-formatter');
-    if (handed !== null) setInput(handed);
-  }, []);
+    if (handed !== null) patch({ input: handed });
+  }, [patch]);
 
   useEffect(() => {
     if (!input.trim()) {
@@ -50,7 +55,7 @@ export default function SqlFormatterTool() {
           <select
             aria-label="SQL Indentation"
             value={indentType}
-            onChange={(e) => setIndentType(e.target.value as '2' | '4' | 'tab')}
+            onChange={(e) => patch({ indentType: e.target.value as '2' | '4' | 'tab' })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
           >
             <option value="2">2 Spaces</option>
@@ -62,7 +67,7 @@ export default function SqlFormatterTool() {
             <input
               type="checkbox"
               checked={uppercase}
-              onChange={(e) => setUppercase(e.target.checked)}
+              onChange={(e) => patch({ uppercase: e.target.checked })}
               className="accent-indigo-600"
             />
             UPPERCASE Keywords
@@ -70,7 +75,7 @@ export default function SqlFormatterTool() {
 
           <button
             type="button"
-            onClick={() => setInput(tool.sampleInput)}
+            onClick={() => patch({ input: tool.sampleInput })}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Sample
@@ -78,7 +83,7 @@ export default function SqlFormatterTool() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <FileUploadButton accept=".sql,.txt" onFileText={(txt) => setInput(txt)} />
+          <FileUploadButton accept=".sql,.txt" onFileText={(txt) => patch({ input: txt })} />
           <CopyButton text={output} label="Copy SQL" />
           <DownloadButton content={output} filename="query.sql" />
         </div>
@@ -89,7 +94,7 @@ export default function SqlFormatterTool() {
           <div className="px-1 text-xs font-medium text-slate-500 dark:text-zinc-400">Raw SQL</div>
           <CodeEditor
             value={input}
-            onChange={setInput}
+            onChange={(val) => patch({ input: val })}
             minHeight="380px"
             maxHeight="540px"
             ariaLabel="Raw SQL input"

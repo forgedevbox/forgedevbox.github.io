@@ -9,6 +9,7 @@ import {
 } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callFormatsWorker } from '@/wasm/client';
 import type { ToolError } from '@/wasm/types';
 
@@ -31,10 +32,14 @@ function editorLangFor(fmt: DataFormat): EditorLanguage {
 
 export default function DataFormatConverterTool() {
   const tool = getToolBySlug('data-format-converter')!;
-  const [fromFmt, setFromFmt] = useState<DataFormat>('json');
-  const [toFmt, setToFmt] = useState<DataFormat>('yaml');
-  const [indent, setIndent] = useState(2);
-  const [input, setInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('data-format-converter', {
+    fromFmt: 'json' as DataFormat,
+    toFmt: 'yaml' as DataFormat,
+    indent: 2,
+    input: tool.sampleInput,
+  });
+  const { fromFmt, toFmt, indent, input } = state;
+
   const [output, setOutput] = useState('');
   const [error, setError] = useState<ToolError | null>(null);
 
@@ -42,11 +47,14 @@ export default function DataFormatConverterTool() {
     const handed = consumeHandoff('data-format-converter');
     if (handed !== null) {
       const t = handed.trim();
-      if (t.startsWith('<')) setFromFmt('xml');
-      else if (t.startsWith('{') || t.startsWith('[')) setFromFmt('json');
-      setInput(handed);
+      const detectedFmt: Partial<{ fromFmt: DataFormat }> = t.startsWith('<')
+        ? { fromFmt: 'xml' }
+        : t.startsWith('{') || t.startsWith('[')
+          ? { fromFmt: 'json' }
+          : {};
+      patch({ ...detectedFmt, input: handed });
     }
-  }, []);
+  }, [patch]);
 
   useEffect(() => {
     if (!input.trim()) {
@@ -81,11 +89,11 @@ export default function DataFormatConverterTool() {
   }, [input, fromFmt, toFmt, indent]);
 
   const swapFormats = () => {
-    setFromFmt(toFmt);
-    setToFmt(fromFmt);
-    if (output && !error) {
-      setInput(output);
-    }
+    patch((prev) => ({
+      fromFmt: prev.toFmt,
+      toFmt: prev.fromFmt,
+      ...(output && !error ? { input: output } : {}),
+    }));
   };
 
   return (
@@ -95,7 +103,7 @@ export default function DataFormatConverterTool() {
           <select
             aria-label="Input format"
             value={fromFmt}
-            onChange={(e) => setFromFmt(e.target.value as DataFormat)}
+            onChange={(e) => patch({ fromFmt: e.target.value as DataFormat })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-medium"
           >
             {(Object.keys(FORMAT_LABELS) as DataFormat[]).map((f) => (
@@ -117,7 +125,7 @@ export default function DataFormatConverterTool() {
           <select
             aria-label="Output format"
             value={toFmt}
-            onChange={(e) => setToFmt(e.target.value as DataFormat)}
+            onChange={(e) => patch({ toFmt: e.target.value as DataFormat })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-medium"
           >
             {(Object.keys(FORMAT_LABELS) as DataFormat[]).map((f) => (
@@ -130,7 +138,7 @@ export default function DataFormatConverterTool() {
           <select
             aria-label="Indentation spaces"
             value={indent}
-            onChange={(e) => setIndent(Number(e.target.value))}
+            onChange={(e) => patch({ indent: Number(e.target.value) })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs"
           >
             <option value={2}>2 Spaces</option>
@@ -139,10 +147,7 @@ export default function DataFormatConverterTool() {
 
           <button
             type="button"
-            onClick={() => {
-              setFromFmt('json');
-              setInput(tool.sampleInput);
-            }}
+            onClick={() => patch({ fromFmt: 'json', input: tool.sampleInput })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -153,7 +158,7 @@ export default function DataFormatConverterTool() {
         <div className="flex flex-wrap items-center gap-2">
           <FileUploadButton
             accept=".json,.yaml,.yml,.toml,.xml,.csv,.env,.txt"
-            onFileText={(txt) => setInput(txt)}
+            onFileText={(txt) => patch({ input: txt })}
           />
           <CopyButton text={output} label="Copy Output" />
           <DownloadButton content={output} filename={`converted.${toFmt}`} />
@@ -174,7 +179,7 @@ export default function DataFormatConverterTool() {
           </div>
           <CodeEditor
             value={input}
-            onChange={setInput}
+            onChange={(val) => patch({ input: val })}
             language={editorLangFor(fromFmt)}
             minHeight="420px"
             maxHeight="600px"

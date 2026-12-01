@@ -3,20 +3,25 @@ import { ArrowLeftRight, CheckCircle2, XCircle } from 'lucide-react';
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callUtilsWorker } from '@/wasm/client';
 import type { ContrastReport, ToolError } from '@/wasm/types';
 
 export default function ColorContrastTool() {
   const tool = getToolBySlug('color-contrast-converter')!;
-  const [fg, setFg] = useState(tool.sampleInput);
-  const [bg, setBg] = useState('#09090b');
+  const { state, patch } = usePersistentToolState('color-contrast-converter', {
+    fg: tool.sampleInput,
+    bg: '#09090b',
+  });
+  const { fg, bg } = state;
+
   const [report, setReport] = useState<ContrastReport | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('color-contrast-converter');
-    if (handed !== null) setFg(handed.trim());
-  }, []);
+    if (handed !== null) patch({ fg: handed.trim() });
+  }, [patch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,14 +64,14 @@ export default function ColorContrastTool() {
             <input
               type="color"
               value={report?.fg.hex ?? '#818cf8'}
-              onChange={(e) => setFg(e.target.value)}
+              onChange={(e) => patch({ fg: e.target.value })}
               aria-label="Foreground color picker"
               className="h-10 w-12 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent cursor-pointer"
             />
             <input
               type="text"
               value={fg}
-              onChange={(e) => setFg(e.target.value)}
+              onChange={(e) => patch({ fg: e.target.value })}
               className="flex-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2 font-mono text-xs"
             />
           </div>
@@ -79,10 +84,7 @@ export default function ColorContrastTool() {
             </label>
             <button
               type="button"
-              onClick={() => {
-                setFg(bg);
-                setBg(fg);
-              }}
+              onClick={() => patch((prev) => ({ fg: prev.bg, bg: prev.fg }))}
               className="inline-flex items-center gap-1 text-xs text-indigo-500 hover:underline cursor-pointer"
             >
               <ArrowLeftRight className="w-3 h-3" /> Swap FG/BG
@@ -92,14 +94,14 @@ export default function ColorContrastTool() {
             <input
               type="color"
               value={report?.bg.hex ?? '#09090b'}
-              onChange={(e) => setBg(e.target.value)}
+              onChange={(e) => patch({ bg: e.target.value })}
               aria-label="Background color picker"
               className="h-10 w-12 rounded-lg border border-slate-200 dark:border-zinc-700 bg-transparent cursor-pointer"
             />
             <input
               type="text"
               value={bg}
-              onChange={(e) => setBg(e.target.value)}
+              onChange={(e) => patch({ bg: e.target.value })}
               className="flex-1 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2 font-mono text-xs"
             />
           </div>
@@ -122,7 +124,7 @@ export default function ColorContrastTool() {
               WCAG 2.1 Contrast Ratio: {report.ratio}:1
             </div>
             <div className="text-2xl font-bold">
-              DevForge Typography Preview — Large Heading (24px Bold)
+              ForgeDevBox Typography Preview — Large Heading (24px Bold)
             </div>
             <p className="text-sm">
               Normal body text preview (14px): All color space math and WCAG relative luminance

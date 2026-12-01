@@ -11,3 +11,16 @@ export function withBase(path: string, baseUrl: string = import.meta.env.BASE_UR
 export function toolUrl(slug: string, baseUrl?: string): string {
   return withBase(`tools/${slug}/`, baseUrl);
 }
+
+export function navigateTo(url: string): void {
+  if (typeof window === 'undefined') return;
+  if (document.querySelector('meta[name="astro-view-transitions-enabled"]')) {
+    import('astro:transitions/client')
+      .then(({ navigate }) => navigate(url))
+      .catch(() => {
+        window.location.href = url;
+      });
+    return;
+  }
+  window.location.href = url;
+}

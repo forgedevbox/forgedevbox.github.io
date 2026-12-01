@@ -3,6 +3,7 @@ import { AlertTriangle, Sparkles, Wand2 } from 'lucide-react';
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callUtilsWorker } from '@/wasm/client';
 import type { CaseVariants, UnicodeReport } from '@/wasm/types';
 
@@ -10,15 +11,19 @@ type Tab = 'cases' | 'lines' | 'unicode';
 
 export default function CaseStringUtilsTool() {
   const tool = getToolBySlug('case-string-utilities')!;
-  const [tab, setTab] = useState<Tab>('cases');
-  const [input, setInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('case-string-utilities', {
+    tab: 'cases' as Tab,
+    input: tool.sampleInput,
+  });
+  const { tab, input } = state;
+
   const [cases, setCases] = useState<CaseVariants | null>(null);
   const [unicode, setUnicode] = useState<UnicodeReport | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('case-string-utilities');
-    if (handed !== null) setInput(handed);
-  }, []);
+    if (handed !== null) patch({ input: handed });
+  }, [patch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,7 +46,7 @@ export default function CaseStringUtilsTool() {
 
   const applyLineOp = async (op: string) => {
     const next = await callUtilsWorker<string>('text_line_op', { input, op });
-    setInput(next);
+    patch({ input: next });
   };
 
   return (
@@ -58,7 +63,7 @@ export default function CaseStringUtilsTool() {
             <button
               key={t}
               type="button"
-              onClick={() => setTab(t)}
+              onClick={() => patch({ tab: t })}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
                 tab === t ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
               }`}
@@ -77,7 +82,7 @@ export default function CaseStringUtilsTool() {
           )}
           <button
             type="button"
-            onClick={() => setInput(tool.sampleInput)}
+            onClick={() => patch({ input: tool.sampleInput })}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Sample
@@ -89,7 +94,7 @@ export default function CaseStringUtilsTool() {
       <textarea
         rows={6}
         value={input}
-        onChange={(e) => setInput(e.target.value)}
+        onChange={(e) => patch({ input: e.target.value })}
         placeholder="Paste identifiers, lines, or suspicious text..."
         className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 font-mono text-xs focus:border-indigo-500 focus:outline-none"
       />
@@ -162,7 +167,7 @@ export default function CaseStringUtilsTool() {
             </div>
             <button
               type="button"
-              onClick={() => setInput(unicode.stripped)}
+              onClick={() => patch({ input: unicode.stripped })}
               className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
             >
               <Wand2 className="w-3.5 h-3.5" /> Strip Invisible Characters

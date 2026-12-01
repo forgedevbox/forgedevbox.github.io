@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import WorkbenchShell from './WorkbenchShell';
 
 const JsonFormatterTool = lazy(() => import('@/tools/JsonFormatterTool'));
@@ -79,6 +79,12 @@ export default function ToolWorkbenchIsland({
   header?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <WorkbenchShell
       activeSlug={slug}
@@ -86,7 +92,11 @@ export default function ToolWorkbenchIsland({
       privacySensitive={privacySensitive}
     >
       {header}
-      <Suspense fallback={<ToolFallback />}>{renderTool(slug)}</Suspense>
+      {mounted ? (
+        <Suspense fallback={<ToolFallback />}>{renderTool(slug)}</Suspense>
+      ) : (
+        <ToolFallback />
+      )}
       {children}
     </WorkbenchShell>
   );

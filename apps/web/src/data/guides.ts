@@ -21,7 +21,7 @@ export const DEVELOPER_GUIDES: GuideDefinition[] = [
   {
     slug: 'jwt-claims-and-security',
     title: 'JWT Claims & Signature Security Guide (RFC 7519)',
-    seoTitle: 'JWT Claims, Expiration & Signature Security Guide — DevForge',
+    seoTitle: 'JWT Claims, Expiration & Signature Security Guide — ForgeDevBox',
     seoDescription:
       'Learn how JSON Web Token headers, exp/iat/nbf claims, and HS256 vs RS256/ES256 signatures work, plus how to avoid alg: none vulnerabilities.',
     category: 'Auth & Security',
@@ -57,7 +57,7 @@ export const DEVELOPER_GUIDES: GuideDefinition[] = [
   {
     slug: 'fix-json-parse-errors',
     title: 'How to Fix Common JSON Syntax & Parse Errors',
-    seoTitle: 'Fix Unexpected Token & Common JSON Parse Errors — DevForge',
+    seoTitle: 'Fix Unexpected Token & Common JSON Parse Errors — ForgeDevBox',
     seoDescription:
       'Troubleshoot trailing commas, single quotes, unescaped newlines, and UTF-8 BOM issues in JSON, or convert JSONC/YAML configs cleanly.',
     category: 'Data & Serialization',
@@ -71,7 +71,7 @@ export const DEVELOPER_GUIDES: GuideDefinition[] = [
         heading: 'Trailing Commas & Comments (JSON vs JSONC)',
         paragraphs: [
           'Unlike JavaScript objects or TypeScript tsconfig.json (JSONC), strict RFC 8259 JSON forbids trailing commas after the final array item or object key as well as // and /* */ comments.',
-          'Use the DevForge JSON Formatter "Repair JSON" action to strip comments and trailing commas cleanly outside string literals.',
+          'Use the ForgeDevBox JSON Formatter "Repair JSON" action to strip comments and trailing commas cleanly outside string literals.',
         ],
         codeSnippet: '{\n  // Invalid in strict JSON:\n  "enabled": true,\n}',
       },
@@ -86,7 +86,7 @@ export const DEVELOPER_GUIDES: GuideDefinition[] = [
   {
     slug: 'cron-syntax-cheatsheet',
     title: 'Cron Expression Syntax Cheat Sheet & Schedule Patterns',
-    seoTitle: 'Cron Expression Syntax Cheat Sheet & Examples — DevForge',
+    seoTitle: 'Cron Expression Syntax Cheat Sheet & Examples — ForgeDevBox',
     seoDescription:
       'Master 5-field Unix and 6-field cron expressions (*, /, -, ,) with practical CI/CD, GitHub Actions, and Kubernetes CronJob examples.',
     category: 'Scheduling & DevOps',
@@ -114,7 +114,7 @@ export const DEVELOPER_GUIDES: GuideDefinition[] = [
   {
     slug: 'regex-redos-and-cheatsheet',
     title: 'Regex Cheat Sheet & Preventing ReDoS with Linear-Time Rust Regex',
-    seoTitle: 'Regex Cheat Sheet & Linear-Time ReDoS Protection — DevForge',
+    seoTitle: 'Regex Cheat Sheet & Linear-Time ReDoS Protection — ForgeDevBox',
     seoDescription:
       'Essential regex character classes, quantifiers, and named capture groups, plus how Rust finite-automata regex prevents catastrophic backtracking.',
     category: 'Text & Parsing',

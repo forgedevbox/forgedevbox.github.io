@@ -8,6 +8,7 @@ import {
 } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callMarkdownWorker } from '@/wasm/client';
 import type { MarkdownRenderOutput } from '@/wasm/types';
 
@@ -15,16 +16,20 @@ type ViewMode = 'split' | 'editor' | 'preview' | 'html' | 'toc';
 
 export default function MarkdownPreviewerTool() {
   const tool = getToolBySlug('markdown-previewer')!;
-  const [markdown, setMarkdown] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('markdown-previewer', {
+    markdown: tool.sampleInput,
+    viewMode: 'split' as ViewMode,
+  });
+  const { markdown, viewMode } = state;
+
   const [rendered, setRendered] = useState<MarkdownRenderOutput | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('split');
   const previewRef = useRef<HTMLDivElement | null>(null);
   const reqSeq = useRef(0);
 
   useEffect(() => {
     const handed = consumeHandoff('markdown-previewer');
-    if (handed !== null) setMarkdown(handed);
-  }, []);
+    if (handed !== null) patch({ markdown: handed });
+  }, [patch]);
 
   useEffect(() => {
     const current = ++reqSeq.current;
@@ -105,7 +110,7 @@ export default function MarkdownPreviewerTool() {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>DevForge Markdown Export</title>
+  <title>ForgeDevBox Markdown Export</title>
   <style>body{max-width:820px;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.65;color:#0f172a}pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:8px;overflow:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:6px 10px}</style>
 </head>
 <body>
@@ -131,7 +136,7 @@ ${rendered.html}
               <button
                 key={m}
                 type="button"
-                onClick={() => setViewMode(m)}
+                onClick={() => patch({ viewMode: m })}
                 className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                   viewMode === m
                     ? 'bg-indigo-600 text-white'
@@ -145,7 +150,7 @@ ${rendered.html}
 
           <button
             type="button"
-            onClick={() => setMarkdown(tool.sampleInput)}
+            onClick={() => patch({ markdown: tool.sampleInput })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -154,7 +159,7 @@ ${rendered.html}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <FileUploadButton accept=".md,.markdown,.txt" onFileText={(txt) => setMarkdown(txt)} />
+          <FileUploadButton accept=".md,.markdown,.txt" onFileText={(txt) => patch({ markdown: txt })} />
           <CopyButton text={rendered?.html ?? ''} label="Copy HTML" />
           <DownloadButton content={markdown} filename="document.md" mimeType="text/markdown" label="Save .md" />
           <DownloadButton content={standaloneHtml} filename="document.html" mimeType="text/html" label="Export .html" />
@@ -192,7 +197,7 @@ ${rendered.html}
             </div>
             <CodeEditor
               value={markdown}
-              onChange={setMarkdown}
+              onChange={(val) => patch({ markdown: val })}
               language="markdown"
               minHeight="480px"
               maxHeight="660px"

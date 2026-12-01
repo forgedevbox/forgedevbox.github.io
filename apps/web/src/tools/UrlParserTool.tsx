@@ -3,6 +3,7 @@ import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import { CopyButton, SendToMenu } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker } from '@/wasm/client';
 import type { ParsedUrlInfo, ToolError } from '@/wasm/types';
 
@@ -10,14 +11,17 @@ type TabMode = 'inspector' | 'component';
 
 export default function UrlParserTool() {
   const tool = getToolBySlug('url-encoder-decoder')!;
-  const [tab, setTab] = useState<TabMode>('inspector');
-  const [urlInput, setUrlInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('url-encoder-decoder', {
+    tab: 'inspector' as TabMode,
+    urlInput: tool.sampleInput,
+    rawText: 'https://forgedevbox.github.io/search?q=rust & wasm+tools',
+    componentAction: 'encode' as 'encode' | 'decode',
+    plusAsSpace: true,
+  });
+  const { tab, urlInput, rawText, componentAction, plusAsSpace } = state;
+
   const [parsed, setParsed] = useState<ParsedUrlInfo | null>(null);
   const [urlError, setUrlError] = useState<ToolError | null>(null);
-
-  const [rawText, setRawText] = useState('https://devforge.dev/search?q=rust & wasm+tools');
-  const [componentAction, setComponentAction] = useState<'encode' | 'decode'>('encode');
-  const [plusAsSpace, setPlusAsSpace] = useState(true);
   const [componentOutput, setComponentOutput] = useState('');
   const [componentError, setComponentError] = useState<ToolError | null>(null);
 
@@ -25,15 +29,12 @@ export default function UrlParserTool() {
     const handed = consumeHandoff('url-encoder-decoder');
     if (handed !== null) {
       if (handed.trim().startsWith('http://') || handed.trim().startsWith('https://')) {
-        setTab('inspector');
-        setUrlInput(handed);
+        patch({ tab: 'inspector', urlInput: handed });
       } else {
-        setTab('component');
-        setComponentAction('decode');
-        setRawText(handed);
+        patch({ tab: 'component', componentAction: 'decode', rawText: handed });
       }
     }
-  }, []);
+  }, [patch]);
 
   useEffect(() => {
     if (!urlInput.trim()) {
@@ -94,7 +95,7 @@ export default function UrlParserTool() {
           u.searchParams.append(p.key, p.value);
         }
       }
-      setUrlInput(u.toString());
+      patch({ urlInput: u.toString() });
     } catch {
       // ignore invalid intermediate URL
     }
@@ -106,7 +107,7 @@ export default function UrlParserTool() {
         <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 p-0.5 bg-slate-100 dark:bg-zinc-950">
           <button
             type="button"
-            onClick={() => setTab('inspector')}
+            onClick={() => patch({ tab: 'inspector' })}
             className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
               tab === 'inspector'
                 ? 'bg-indigo-600 text-white'
@@ -117,7 +118,7 @@ export default function UrlParserTool() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('component')}
+            onClick={() => patch({ tab: 'component' })}
             className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
               tab === 'component'
                 ? 'bg-indigo-600 text-white'
@@ -131,10 +132,7 @@ export default function UrlParserTool() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              setTab('inspector');
-              setUrlInput(tool.sampleInput);
-            }}
+            onClick={() => patch({ tab: 'inspector', urlInput: tool.sampleInput })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -157,7 +155,7 @@ export default function UrlParserTool() {
             <textarea
               rows={3}
               value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
+              onChange={(e) => patch({ urlInput: e.target.value })}
               spellCheck={false}
               className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-3 font-mono text-xs text-slate-900 dark:text-zinc-100 focus:border-indigo-500 focus:outline-none"
             />
@@ -266,7 +264,7 @@ export default function UrlParserTool() {
                 <button
                   key={a}
                   type="button"
-                  onClick={() => setComponentAction(a)}
+                  onClick={() => patch({ componentAction: a })}
                   className={`rounded-md px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                     componentAction === a
                       ? 'bg-emerald-600 text-white'
@@ -282,7 +280,7 @@ export default function UrlParserTool() {
                 <input
                   type="checkbox"
                   checked={plusAsSpace}
-                  onChange={(e) => setPlusAsSpace(e.target.checked)}
+                  onChange={(e) => patch({ plusAsSpace: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 Decode &ldquo;+&rdquo; as space
@@ -300,7 +298,7 @@ export default function UrlParserTool() {
             <textarea
               rows={8}
               value={rawText}
-              onChange={(e) => setRawText(e.target.value)}
+              onChange={(e) => patch({ rawText: e.target.value })}
               className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 font-mono text-xs focus:border-indigo-500 focus:outline-none"
               placeholder="Enter text to percent-encode or decode..."
             />

@@ -8,6 +8,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@/styles/global.css';
 
+import { ClientRouter } from 'astro:transitions';
 import SeoHead from '@/components/seo/SeoHead.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import type { ToolDefinition } from '@/data/tools';
@@ -48,21 +49,34 @@ const swPath = withBase('sw.js');
       noindex={noindex}
     />
     <JsonLd tool={tool} />
+    <ClientRouter />
     <script is:inline>
       (() => {
-        try {
-          const saved = localStorage.getItem('devforge-theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const theme = saved || (prefersDark ? 'dark' : 'dark');
-          document.documentElement.classList.toggle('dark', theme === 'dark');
-        } catch {}
+        const applyTheme = () => {
+          try {
+            const saved = localStorage.getItem('devforge-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (prefersDark ? 'dark' : 'dark');
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+          } catch {}
+        };
+        applyTheme();
+        if (!window.__dfThemeSwapBound) {
+          window.__dfThemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
       })();
     </script>
   </head>
-  <body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <body transition:animate="none" class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
     <slot />
     <script is:inline define:vars={{ swPath }}>
-      if ('serviceWorker' in navigator && window.location.hostname !== 'localhost') {
+      if (
+        !window.__dfSwBound &&
+        'serviceWorker' in navigator &&
+        window.location.hostname !== 'localhost'
+      ) {
+        window.__dfSwBound = true;
         window.addEventListener('load', () => {
           navigator.serviceWorker.register(swPath).catch(() => {});
         });

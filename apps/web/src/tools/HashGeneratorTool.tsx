@@ -3,18 +3,24 @@ import { CheckCircle2, FileCheck2, KeyRound, Sparkles, XCircle } from 'lucide-re
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker, hashFileStreaming } from '@/wasm/client';
 import type { HashReport } from '@/wasm/types';
 
 export default function HashGeneratorTool() {
   const tool = getToolBySlug('hash-generator')!;
-  const [input, setInput] = useState(tool.sampleInput);
+  // Sensitive Mode: non-secret text & options use sessionStorage (tab-scoped); hmacKey stays strictly in-memory
+  const { state, patch } = usePersistentToolState('hash-generator', {
+    input: tool.sampleInput,
+    uppercase: false,
+    expectedHash: '',
+    fileAlgo: 'sha256',
+  });
+  const { input, uppercase, expectedHash, fileAlgo } = state;
+
   const [hmacKey, setHmacKey] = useState('');
-  const [uppercase, setUppercase] = useState(false);
-  const [expectedHash, setExpectedHash] = useState('');
   const [report, setReport] = useState<HashReport | null>(null);
 
-  const [fileAlgo, setFileAlgo] = useState('sha256');
   const [fileProgress, setFileProgress] = useState<number | null>(null);
   const [fileResult, setFileResult] = useState<{
     name: string;
@@ -25,8 +31,8 @@ export default function HashGeneratorTool() {
 
   useEffect(() => {
     const handed = consumeHandoff('hash-generator');
-    if (handed !== null) setInput(handed);
-  }, []);
+    if (handed !== null) patch({ input: handed });
+  }, [patch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,14 +96,14 @@ export default function HashGeneratorTool() {
                 <input
                   type="checkbox"
                   checked={uppercase}
-                  onChange={(e) => setUppercase(e.target.checked)}
+                  onChange={(e) => patch({ uppercase: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 Uppercase
               </label>
               <button
                 type="button"
-                onClick={() => setInput(tool.sampleInput)}
+                onClick={() => patch({ input: tool.sampleInput })}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-zinc-700 px-2 py-1 text-xs cursor-pointer"
               >
                 <Sparkles className="w-3 h-3 text-indigo-500" />
@@ -109,7 +115,7 @@ export default function HashGeneratorTool() {
           <textarea
             rows={5}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => patch({ input: e.target.value })}
             placeholder="Type or paste text to hash..."
             className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-3 font-mono text-xs focus:border-indigo-500 focus:outline-none"
           />
@@ -134,7 +140,7 @@ export default function HashGeneratorTool() {
             <select
               aria-label="File hash algorithm"
               value={fileAlgo}
-              onChange={(e) => setFileAlgo(e.target.value)}
+              onChange={(e) => patch({ fileAlgo: e.target.value })}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1 text-xs"
             >
               <option value="sha256">SHA-256</option>
@@ -203,7 +209,7 @@ export default function HashGeneratorTool() {
         <input
           type="text"
           value={expectedHash}
-          onChange={(e) => setExpectedHash(e.target.value)}
+          onChange={(e) => patch({ expectedHash: e.target.value })}
           placeholder="Paste expected hash to verify match..."
           className="flex-1 min-w-[240px] rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 font-mono text-xs focus:border-indigo-500 focus:outline-none"
         />

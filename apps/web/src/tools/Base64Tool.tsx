@@ -8,6 +8,7 @@ import {
 } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker } from '@/wasm/client';
 import type { ToolError } from '@/wasm/types';
 
@@ -16,25 +17,27 @@ type Direction = 'encode' | 'decode';
 
 export default function Base64Tool() {
   const tool = getToolBySlug('base64-encoder-decoder')!;
-  const [codec, setCodec] = useState<Codec>('base64');
-  const [direction, setDirection] = useState<Direction>('encode');
-  const [input, setInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('base64-encoder-decoder', {
+    codec: 'base64' as Codec,
+    direction: 'encode' as Direction,
+    input: tool.sampleInput,
+    urlSafe: false,
+    noPad: false,
+    wrap76: false,
+    uppercaseHex: false,
+  });
+  const { codec, direction, input, urlSafe, noPad, wrap76, uppercaseHex } = state;
+
   const [output, setOutput] = useState('');
   const [error, setError] = useState<ToolError | null>(null);
-
-  const [urlSafe, setUrlSafe] = useState(false);
-  const [noPad, setNoPad] = useState(false);
-  const [wrap76, setWrap76] = useState(false);
-  const [uppercaseHex, setUppercaseHex] = useState(false);
   const [dataUriPreview, setDataUriPreview] = useState<string | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('base64-encoder-decoder');
     if (handed !== null) {
-      setDirection('decode');
-      setInput(handed);
+      patch({ direction: 'decode', input: handed });
     }
-  }, []);
+  }, [patch]);
 
   useEffect(() => {
     const trimmed = input.trim();
@@ -114,9 +117,11 @@ export default function Base64Tool() {
       wrap76,
     });
     const mime = file.type || 'application/octet-stream';
-    setCodec('base64');
-    setDirection('encode');
-    setInput(`[Binary file: ${file.name} (${bytes.byteLength.toLocaleString()} bytes)]`);
+    patch({
+      codec: 'base64',
+      direction: 'encode',
+      input: `[Binary file: ${file.name} (${bytes.byteLength.toLocaleString()} bytes)]`,
+    });
     setOutput(`data:${mime};base64,${b64}`);
     if (mime.startsWith('image/')) {
       setDataUriPreview(`data:${mime};base64,${b64}`);
@@ -125,10 +130,10 @@ export default function Base64Tool() {
   };
 
   const swapDirection = () => {
-    setDirection((d) => (d === 'encode' ? 'decode' : 'encode'));
-    if (output && !error) {
-      setInput(output);
-    }
+    patch((prev) => ({
+      direction: prev.direction === 'encode' ? 'decode' : 'encode',
+      ...(output && !error ? { input: output } : {}),
+    }));
   };
 
   const sizeInfo = useMemo(() => {
@@ -144,7 +149,7 @@ export default function Base64Tool() {
               <button
                 key={c}
                 type="button"
-                onClick={() => setCodec(c)}
+                onClick={() => patch({ codec: c })}
                 className={`rounded-md px-3 py-1 text-xs font-medium uppercase cursor-pointer ${
                   codec === c
                     ? 'bg-indigo-600 text-white'
@@ -161,7 +166,7 @@ export default function Base64Tool() {
               <button
                 key={dir}
                 type="button"
-                onClick={() => setDirection(dir)}
+                onClick={() => patch({ direction: dir })}
                 className={`rounded-md px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                   direction === dir
                     ? 'bg-emerald-600 text-white'
@@ -188,7 +193,7 @@ export default function Base64Tool() {
                 <input
                   type="checkbox"
                   checked={urlSafe}
-                  onChange={(e) => setUrlSafe(e.target.checked)}
+                  onChange={(e) => patch({ urlSafe: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 URL-Safe
@@ -197,7 +202,7 @@ export default function Base64Tool() {
                 <input
                   type="checkbox"
                   checked={noPad}
-                  onChange={(e) => setNoPad(e.target.checked)}
+                  onChange={(e) => patch({ noPad: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 No Padding
@@ -206,7 +211,7 @@ export default function Base64Tool() {
                 <input
                   type="checkbox"
                   checked={wrap76}
-                  onChange={(e) => setWrap76(e.target.checked)}
+                  onChange={(e) => patch({ wrap76: e.target.checked })}
                   className="accent-indigo-600"
                 />
                 Wrap 76
@@ -219,7 +224,7 @@ export default function Base64Tool() {
               <input
                 type="checkbox"
                 checked={uppercaseHex}
-                onChange={(e) => setUppercaseHex(e.target.checked)}
+                onChange={(e) => patch({ uppercaseHex: e.target.checked })}
                 className="accent-indigo-600"
               />
               Uppercase
@@ -243,10 +248,7 @@ export default function Base64Tool() {
           </label>
           <button
             type="button"
-            onClick={() => {
-              setDirection('encode');
-              setInput(tool.sampleInput);
-            }}
+            onClick={() => patch({ direction: 'encode', input: tool.sampleInput })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -272,7 +274,7 @@ export default function Base64Tool() {
           </div>
           <CodeEditor
             value={input}
-            onChange={setInput}
+            onChange={(val) => patch({ input: val })}
             minHeight="320px"
             maxHeight="500px"
             ariaLabel="Encoding input"

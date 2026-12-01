@@ -1,8 +1,8 @@
-# DevForge
+# ForgeDevBox
 
 **100% client-side, privacy-first developer workbench powered by Rust, WebAssembly, Astro 5 SSG, React 19, and CodeMirror 6 — deployed free on GitHub Pages.**
 
-## Why DevForge?
+## Why ForgeDevBox?
 
 - **Zero Server Uploads**: Enforces `connect-src 'self'` CSP across all pages. Tokens, keys, payloads, and local files never leave your browser.
 - **Rust + WASM in Web Workers**: Heavy JSON formatting, diffing, Markdown sanitization (`ammonia`), linear-time regex matching (`regex`), and multi-GB streaming file hashing (`StreamingHasher`) run off the main thread.

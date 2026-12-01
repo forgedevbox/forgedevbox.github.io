@@ -23,9 +23,16 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  Trash2,
   X,
 } from 'lucide-react';
 import { ALL_TOOLS, TOOL_CATEGORIES } from '@/data/tools';
+import {
+  clearAllToolStates,
+  hasAnySavedToolStates,
+  STORAGE_CLEARED_EVENT,
+  STORAGE_SAVED_EVENT,
+} from '@/lib/toolStorage';
 import { toolUrl, withBase } from '@/lib/url';
 import CommandPalette from './CommandPalette';
 
@@ -84,9 +91,14 @@ export default function WorkbenchShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(true);
+  const [hasSavedData, setHasSavedData] = useState(false);
+  const [clearedNotice, setClearedNotice] = useState(false);
 
   useEffect(() => {
     setIsDark(document.documentElement.classList.contains('dark'));
+    setHasSavedData(hasAnySavedToolStates());
+
+    const syncSavedFlag = () => setHasSavedData(hasAnySavedToolStates());
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -94,8 +106,23 @@ export default function WorkbenchShell({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener(STORAGE_SAVED_EVENT, syncSavedFlag);
+    window.addEventListener(STORAGE_CLEARED_EVENT, syncSavedFlag);
+    window.addEventListener('storage', syncSavedFlag);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(STORAGE_SAVED_EVENT, syncSavedFlag);
+      window.removeEventListener(STORAGE_CLEARED_EVENT, syncSavedFlag);
+      window.removeEventListener('storage', syncSavedFlag);
+    };
   }, []);
+
+  const handleClearSavedData = () => {
+    clearAllToolStates();
+    setHasSavedData(false);
+    setClearedNotice(true);
+    setTimeout(() => setClearedNotice(false), 2000);
+  };
 
   const toggleTheme = () => {
     const nextDark = !isDark;
@@ -144,7 +171,7 @@ export default function WorkbenchShell({
         );
       })}
 
-      <div className="pt-2 border-t border-slate-200 dark:border-zinc-800">
+      <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 space-y-1">
         <a
           href={withBase('guides/', baseUrl)}
           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70 hover:text-slate-900 dark:hover:text-zinc-100"
@@ -152,6 +179,16 @@ export default function WorkbenchShell({
           <BookOpen className="w-4 h-4 shrink-0 text-indigo-500" />
           <span>Developer Guides</span>
         </a>
+
+        <button
+          type="button"
+          onClick={handleClearSavedData}
+          disabled={!hasSavedData && !clearedNotice}
+          className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-slate-500 dark:text-zinc-400 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+        >
+          <Trash2 className="w-3.5 h-3.5 shrink-0" />
+          <span>{clearedNotice ? 'Saved data cleared!' : 'Clear saved inputs'}</span>
+        </button>
       </div>
     </nav>
   );
@@ -177,7 +214,7 @@ export default function WorkbenchShell({
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white font-mono text-xs">
                 {'</>'}
               </span>
-              <span>DevForge</span>
+              <span>ForgeDevBox</span>
             </a>
 
             <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
@@ -246,7 +283,7 @@ export default function WorkbenchShell({
       <footer className="border-t border-slate-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-950/50 py-5 px-4 text-xs text-slate-500 dark:text-zinc-500">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <p>
-            DevForge — Open-source, offline-ready developer utilities powered by Rust &amp; WebAssembly.
+            ForgeDevBox — Open-source, offline-ready developer utilities powered by Rust &amp; WebAssembly.
           </p>
           <div className="flex items-center gap-4">
             <a href={withBase('', baseUrl)} className="hover:text-slate-900 dark:hover:text-zinc-200">

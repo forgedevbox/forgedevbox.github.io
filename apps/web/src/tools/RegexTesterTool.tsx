@@ -4,6 +4,7 @@ import CodeEditor, { type HighlightRange } from '@/components/editor/CodeEditor'
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callRegexWorker } from '@/wasm/client';
 import type { RegexMatchItem, RegexTestOutput, ToolError } from '@/wasm/types';
 
@@ -88,12 +89,16 @@ function runJsRegex(
 
 export default function RegexTesterTool() {
   const tool = getToolBySlug('regex-tester')!;
-  const [pattern, setPattern] = useState(PRESETS[0].pattern);
-  const [flags, setFlags] = useState('gm');
-  const [engine, setEngine] = useState<'rust' | 'js'>('rust');
-  const [text, setText] = useState(tool.sampleInput);
-  const [showReplace, setShowReplace] = useState(false);
-  const [replacement, setReplacement] = useState('$level -> $email ($status)');
+  const { state, patch } = usePersistentToolState('regex-tester', {
+    pattern: PRESETS[0].pattern,
+    flags: 'gm',
+    engine: 'rust' as 'rust' | 'js',
+    text: tool.sampleInput,
+    showReplace: false,
+    replacement: '$level -> $email ($status)',
+  });
+  const { pattern, flags, engine, text, showReplace, replacement } = state;
+
   const [output, setOutput] = useState<RegexTestOutput | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
 
@@ -102,13 +107,12 @@ export default function RegexTesterTool() {
     if (handed !== null) {
       const m = /^\/(.*)\/([gimsuvx]*)$/.exec(handed.trim());
       if (m) {
-        setPattern(m[1]);
-        if (m[2]) setFlags(m[2]);
+        patch({ pattern: m[1], ...(m[2] ? { flags: m[2] } : {}) });
       } else {
-        setText(handed);
+        patch({ text: handed });
       }
     }
-  }, []);
+  }, [patch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,7 +156,9 @@ export default function RegexTesterTool() {
   }, [pattern, text, flags, engine, showReplace, replacement]);
 
   const toggleFlag = (f: string) => {
-    setFlags((prev) => (prev.includes(f) ? prev.replace(f, '') : `${prev}${f}`));
+    patch((prev) => ({
+      flags: prev.flags.includes(f) ? prev.flags.replace(f, '') : `${prev.flags}${f}`,
+    }));
   };
 
   const highlightRanges = useMemo<HighlightRange[]>(() => {
@@ -171,7 +177,7 @@ export default function RegexTesterTool() {
             <select
               aria-label="Regex engine"
               value={engine}
-              onChange={(e) => setEngine(e.target.value as 'rust' | 'js')}
+              onChange={(e) => patch({ engine: e.target.value as 'rust' | 'js' })}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs font-medium"
             >
               <option value="rust">Rust regex (ReDoS-Safe Linear Time)</option>
@@ -182,7 +188,7 @@ export default function RegexTesterTool() {
               aria-label="Load common regex preset"
               defaultValue=""
               onChange={(e) => {
-                if (e.target.value) setPattern(e.target.value);
+                if (e.target.value) patch({ pattern: e.target.value });
               }}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
             >
@@ -200,7 +206,7 @@ export default function RegexTesterTool() {
               <input
                 type="checkbox"
                 checked={showReplace}
-                onChange={(e) => setShowReplace(e.target.checked)}
+                onChange={(e) => patch({ showReplace: e.target.checked })}
                 className="accent-indigo-600"
               />
               Replace Mode
@@ -214,10 +220,7 @@ export default function RegexTesterTool() {
             </span>
             <button
               type="button"
-              onClick={() => {
-                setPattern(PRESETS[0].pattern);
-                setText(tool.sampleInput);
-              }}
+              onClick={() => patch({ pattern: PRESETS[0].pattern, text: tool.sampleInput })}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -232,7 +235,7 @@ export default function RegexTesterTool() {
             <input
               type="text"
               value={pattern}
-              onChange={(e) => setPattern(e.target.value)}
+              onChange={(e) => patch({ pattern: e.target.value })}
               spellCheck={false}
               placeholder="Enter regex pattern..."
               className="w-full bg-transparent text-slate-900 dark:text-zinc-100 focus:outline-none"
@@ -285,7 +288,7 @@ export default function RegexTesterTool() {
           <input
             type="text"
             value={replacement}
-            onChange={(e) => setReplacement(e.target.value)}
+            onChange={(e) => patch({ replacement: e.target.value })}
             className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2 font-mono text-xs"
           />
           <pre className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950 p-3 font-mono text-xs whitespace-pre-wrap">
@@ -301,7 +304,7 @@ export default function RegexTesterTool() {
           </div>
           <CodeEditor
             value={text}
-            onChange={setText}
+            onChange={(val) => patch({ text: val })}
             minHeight="320px"
             maxHeight="500px"
             highlightRanges={highlightRanges}

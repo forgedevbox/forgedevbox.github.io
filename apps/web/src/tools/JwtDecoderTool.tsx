@@ -13,6 +13,7 @@ import { CopyButton, SendToMenu } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
 import { verifyJwtSignatureLocal, type JwtVerifyResult } from '@/lib/jwtVerify';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker } from '@/wasm/client';
 import type { JwtDecodedOutput, ToolError } from '@/wasm/types';
 
@@ -52,18 +53,23 @@ const CLAIM_DESCRIPTIONS: Record<string, string> = {
 
 export default function JwtDecoderTool() {
   const tool = getToolBySlug('jwt-decoder')!;
-  const [token, setToken] = useState<string>(tool.sampleInput);
+  // Sensitive Mode: non-secret token & options use sessionStorage (tab-scoped); keyInput stays strictly in-memory
+  const { state, patch } = usePersistentToolState('jwt-decoder', {
+    token: tool.sampleInput,
+    secretIsBase64: false,
+  });
+  const { token, secretIsBase64 } = state;
+
   const [decoded, setDecoded] = useState<JwtDecodedOutput | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
 
   const [keyInput, setKeyInput] = useState('');
-  const [secretIsBase64, setSecretIsBase64] = useState(false);
   const [verifyResult, setVerifyResult] = useState<JwtVerifyResult | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('jwt-decoder');
-    if (handed !== null) setToken(handed);
-  }, []);
+    if (handed !== null) patch({ token: handed });
+  }, [patch]);
 
   useEffect(() => {
     if (!token.trim()) {
@@ -129,7 +135,7 @@ export default function JwtDecoderTool() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setToken(tool.sampleInput)}
+              onClick={() => patch({ token: tool.sampleInput })}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -138,7 +144,7 @@ export default function JwtDecoderTool() {
             <button
               type="button"
               onClick={() => {
-                setToken('');
+                patch({ token: '' });
                 setKeyInput('');
               }}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
@@ -151,7 +157,7 @@ export default function JwtDecoderTool() {
         <textarea
           rows={4}
           value={token}
-          onChange={(e) => setToken(e.target.value)}
+          onChange={(e) => patch({ token: e.target.value })}
           spellCheck={false}
           placeholder="Paste JWT here (with or without 'Bearer ' prefix)..."
           className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-3 font-mono text-xs text-slate-900 dark:text-zinc-100 focus:border-indigo-500 focus:outline-none"
@@ -245,7 +251,7 @@ export default function JwtDecoderTool() {
                       <input
                         type="checkbox"
                         checked={secretIsBase64}
-                        onChange={(e) => setSecretIsBase64(e.target.checked)}
+                        onChange={(e) => patch({ secretIsBase64: e.target.checked })}
                         className="accent-indigo-600"
                       />
                       Base64 Secret

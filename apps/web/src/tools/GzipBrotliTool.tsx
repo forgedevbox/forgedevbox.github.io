@@ -4,27 +4,34 @@ import CodeEditor from '@/components/editor/CodeEditor';
 import { CopyButton, SendToMenu } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callFormatsWorker } from '@/wasm/client';
 import type { CompressionResult, ToolError } from '@/wasm/types';
 
 export default function GzipBrotliTool() {
   const tool = getToolBySlug('gzip-brotli-compressor')!;
-  const [mode, setMode] = useState<'compress' | 'decompress'>('compress');
-  const [algorithm, setAlgorithm] = useState('gzip');
-  const [encoding, setEncoding] = useState('base64');
-  const [input, setInput] = useState(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('gzip-brotli-compressor', {
+    mode: 'compress' as 'compress' | 'decompress',
+    algorithm: 'gzip',
+    encoding: 'base64',
+    input: tool.sampleInput,
+  });
+  const { mode, algorithm, encoding, input } = state;
+
   const [result, setResult] = useState<CompressionResult | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('gzip-brotli-compressor');
     if (handed !== null) {
-      setMode('decompress');
-      setAlgorithm('auto');
-      setEncoding('auto');
-      setInput(handed);
+      patch({
+        mode: 'decompress',
+        algorithm: 'auto',
+        encoding: 'auto',
+        input: handed,
+      });
     }
-  }, []);
+  }, [patch]);
 
   useEffect(() => {
     if (!input) {
@@ -54,13 +61,15 @@ export default function GzipBrotliTool() {
   }, [input, mode, algorithm, encoding]);
 
   const swap = () => {
-    const nextMode = mode === 'compress' ? 'decompress' : 'compress';
-    setMode(nextMode);
-    if (nextMode === 'compress' && algorithm === 'auto') setAlgorithm('gzip');
-    if (nextMode === 'compress' && encoding === 'auto') setEncoding('base64');
-    if (result && !error) {
-      setInput(result.output);
-    }
+    patch((prev) => {
+      const nextMode = prev.mode === 'compress' ? 'decompress' : 'compress';
+      return {
+        mode: nextMode,
+        ...(nextMode === 'compress' && prev.algorithm === 'auto' ? { algorithm: 'gzip' } : {}),
+        ...(nextMode === 'compress' && prev.encoding === 'auto' ? { encoding: 'base64' } : {}),
+        ...(result && !error ? { input: result.output } : {}),
+      };
+    });
   };
 
   return (
@@ -73,9 +82,11 @@ export default function GzipBrotliTool() {
                 key={m}
                 type="button"
                 onClick={() => {
-                  setMode(m);
-                  if (m === 'compress' && algorithm === 'auto') setAlgorithm('gzip');
-                  if (m === 'compress' && encoding === 'auto') setEncoding('base64');
+                  patch((prev) => ({
+                    mode: m,
+                    ...(m === 'compress' && prev.algorithm === 'auto' ? { algorithm: 'gzip' } : {}),
+                    ...(m === 'compress' && prev.encoding === 'auto' ? { encoding: 'base64' } : {}),
+                  }));
                 }}
                 className={`rounded-md px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                   mode === m ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
@@ -89,7 +100,7 @@ export default function GzipBrotliTool() {
           <select
             aria-label="Compression algorithm"
             value={algorithm}
-            onChange={(e) => setAlgorithm(e.target.value)}
+            onChange={(e) => patch({ algorithm: e.target.value })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
           >
             {mode === 'decompress' && <option value="auto">Auto (Gzip/Zlib)</option>}
@@ -102,7 +113,7 @@ export default function GzipBrotliTool() {
           <select
             aria-label="Payload encoding"
             value={encoding}
-            onChange={(e) => setEncoding(e.target.value)}
+            onChange={(e) => patch({ encoding: e.target.value })}
             className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
           >
             {mode === 'decompress' && <option value="auto">Auto (Base64/Hex)</option>}
@@ -120,12 +131,14 @@ export default function GzipBrotliTool() {
 
           <button
             type="button"
-            onClick={() => {
-              setMode('compress');
-              setAlgorithm('gzip');
-              setEncoding('base64');
-              setInput(tool.sampleInput);
-            }}
+            onClick={() =>
+              patch({
+                mode: 'compress',
+                algorithm: 'gzip',
+                encoding: 'base64',
+                input: tool.sampleInput,
+              })
+            }
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Sample
@@ -156,7 +169,7 @@ export default function GzipBrotliTool() {
       <div className="grid gap-4 lg:grid-cols-2">
         <CodeEditor
           value={input}
-          onChange={setInput}
+          onChange={(val) => patch({ input: val })}
           minHeight="340px"
           maxHeight="520px"
           ariaLabel="Compression input"

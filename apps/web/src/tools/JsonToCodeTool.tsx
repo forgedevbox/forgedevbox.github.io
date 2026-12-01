@@ -4,6 +4,7 @@ import CodeEditor, { type EditorLanguage } from '@/components/editor/CodeEditor'
 import { CopyButton, DownloadButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callFormatsWorker } from '@/wasm/client';
 import type { SchemaValidationResult, ToolError } from '@/wasm/types';
 
@@ -23,20 +24,23 @@ const SAMPLE_SCHEMA = `{
 
 export default function JsonToCodeTool() {
   const tool = getToolBySlug('json-to-code')!;
-  const [tab, setTab] = useState<'codegen' | 'validate'>('codegen');
-  const [jsonInput, setJsonInput] = useState(tool.sampleInput);
-  const [target, setTarget] = useState<CodeTarget>('typescript');
-  const [rootName, setRootName] = useState('UserResponse');
+  const { state, patch } = usePersistentToolState('json-to-code', {
+    tab: 'codegen' as 'codegen' | 'validate',
+    jsonInput: tool.sampleInput,
+    target: 'typescript' as CodeTarget,
+    rootName: 'UserResponse',
+    schemaInput: SAMPLE_SCHEMA,
+  });
+  const { tab, jsonInput, target, rootName, schemaInput } = state;
+
   const [codeOutput, setCodeOutput] = useState('');
   const [error, setError] = useState<ToolError | null>(null);
-
-  const [schemaInput, setSchemaInput] = useState(SAMPLE_SCHEMA);
   const [validation, setValidation] = useState<SchemaValidationResult | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('json-to-code');
-    if (handed !== null) setJsonInput(handed);
-  }, []);
+    if (handed !== null) patch({ jsonInput: handed });
+  }, [patch]);
 
   useEffect(() => {
     if (tab !== 'codegen' || !jsonInput.trim()) return;
@@ -104,7 +108,7 @@ export default function JsonToCodeTool() {
           <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 p-0.5 bg-slate-100 dark:bg-zinc-950">
             <button
               type="button"
-              onClick={() => setTab('codegen')}
+              onClick={() => patch({ tab: 'codegen' })}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
                 tab === 'codegen' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
               }`}
@@ -113,7 +117,7 @@ export default function JsonToCodeTool() {
             </button>
             <button
               type="button"
-              onClick={() => setTab('validate')}
+              onClick={() => patch({ tab: 'validate' })}
               className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
                 tab === 'validate' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
               }`}
@@ -127,7 +131,7 @@ export default function JsonToCodeTool() {
               <select
                 aria-label="Target language"
                 value={target}
-                onChange={(e) => setTarget(e.target.value as CodeTarget)}
+                onChange={(e) => patch({ target: e.target.value as CodeTarget })}
                 className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 text-xs font-medium"
               >
                 <option value="typescript">TypeScript Interfaces</option>
@@ -141,7 +145,7 @@ export default function JsonToCodeTool() {
               <input
                 type="text"
                 value={rootName}
-                onChange={(e) => setRootName(e.target.value)}
+                onChange={(e) => patch({ rootName: e.target.value })}
                 placeholder="Root Type Name"
                 aria-label="Root type name"
                 className="w-36 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 font-mono text-xs"
@@ -151,7 +155,7 @@ export default function JsonToCodeTool() {
 
           <button
             type="button"
-            onClick={() => setJsonInput(tool.sampleInput)}
+            onClick={() => patch({ jsonInput: tool.sampleInput })}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Sample
@@ -211,7 +215,7 @@ export default function JsonToCodeTool() {
           </div>
           <CodeEditor
             value={jsonInput}
-            onChange={setJsonInput}
+            onChange={(val) => patch({ jsonInput: val })}
             language="json"
             minHeight="400px"
             maxHeight="580px"
@@ -235,7 +239,7 @@ export default function JsonToCodeTool() {
           ) : (
             <CodeEditor
               value={schemaInput}
-              onChange={setSchemaInput}
+              onChange={(val) => patch({ schemaInput: val })}
               language="json"
               minHeight="400px"
               maxHeight="580px"

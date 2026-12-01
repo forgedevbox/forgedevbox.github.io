@@ -1,9 +1,9 @@
 {
-  "name": "devforge",
+  "name": "forgedevbox",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.11.0",
-  "description": "DevForge — 100% client-side, Rust/WASM-powered developer utility platform for GitHub Pages",
+  "description": "ForgeDevBox — 100% client-side, Rust/WASM-powered developer utility platform for GitHub Pages",
   "type": "module",
   "scripts": {
     "dev": "pnpm --filter @devforge/web dev",

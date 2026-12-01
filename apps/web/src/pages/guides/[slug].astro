@@ -18,7 +18,7 @@ interface Props {
 
 const { guide } = Astro.props;
 const baseUrl = import.meta.env.BASE_URL || '/';
-const site = Astro.site ?? new URL('https://devforge.github.io');
+const site = Astro.site ?? new URL('https://forgedevbox.github.io');
 const canonicalUrl = new URL(withBase(`guides/${guide.slug}/`), site).toString();
 const homeUrl = new URL(withBase(''), site).toString();
 const guidesUrl = new URL(withBase('guides/'), site).toString();
@@ -33,15 +33,15 @@ const articleSchema = {
   headline: guide.title,
   description: guide.seoDescription,
   url: canonicalUrl,
-  author: { '@type': 'Organization', name: 'DevForge' },
-  publisher: { '@type': 'Organization', name: 'DevForge' },
+  author: { '@type': 'Organization', name: 'ForgeDevBox' },
+  publisher: { '@type': 'Organization', name: 'ForgeDevBox' },
 };
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'DevForge', item: homeUrl },
+    { '@type': 'ListItem', position: 1, name: 'ForgeDevBox', item: homeUrl },
     { '@type': 'ListItem', position: 2, name: 'Guides', item: guidesUrl },
     { '@type': 'ListItem', position: 3, name: guide.title, item: canonicalUrl },
   ],
@@ -92,7 +92,7 @@ const breadcrumbSchema = {
 
       <aside class="rounded-2xl border border-indigo-500/30 bg-indigo-500/8 p-6 space-y-3">
         <h2 class="text-sm font-semibold uppercase tracking-wider text-indigo-500">
-          Try Interactive DevForge Tools
+          Try Interactive ForgeDevBox Tools
         </h2>
         <div class="grid gap-3 sm:grid-cols-2">
           {relatedTools.map((t) => (

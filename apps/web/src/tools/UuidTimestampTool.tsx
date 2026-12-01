@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Clock, RefreshCw, Search } from 'lucide-react';
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callUtilsWorker } from '@/wasm/client';
 import type { IdInspection, ToolError } from '@/wasm/types';
 
@@ -20,19 +21,21 @@ const ZONES = [
 
 export default function UuidTimestampTool() {
   const tool = getToolBySlug('uuid-timestamp-converter')!;
-  const [tab, setTab] = useState<'ids' | 'time'>('ids');
+  const { state, hydrated, patch } = usePersistentToolState('uuid-timestamp-converter', () => ({
+    tab: 'ids' as 'ids' | 'time',
+    kind: 'uuidv7' as IdKind,
+    count: 5,
+    nanoidLen: 21,
+    inspectInput: tool.sampleInput,
+    epochInput: String(Math.floor(Date.now() / 1000)),
+    unit: 'auto' as 'auto' | 's' | 'ms' | 'us' | 'ns',
+  }));
+  const { tab, kind, count, nanoidLen, inspectInput, epochInput, unit } = state;
 
-  const [kind, setKind] = useState<IdKind>('uuidv7');
-  const [count, setCount] = useState(5);
-  const [nanoidLen, setNanoidLen] = useState(21);
   const [generated, setGenerated] = useState<string[]>([]);
-
-  const [inspectInput, setInspectInput] = useState(tool.sampleInput);
   const [inspected, setInspected] = useState<IdInspection | null>(null);
   const [inspectErr, setInspectErr] = useState<ToolError | null>(null);
-
-  const [epochInput, setEpochInput] = useState(() => String(Math.floor(Date.now() / 1000)));
-  const [unit, setUnit] = useState<'auto' | 's' | 'ms' | 'us' | 'ns'>('auto');
+  const mintedOnceRef = useRef(false);
 
   const mintBatch = async (k: IdKind = kind, c: number = count, len: number = nanoidLen) => {
     const entropy = new Uint8Array(Math.max(64, c * Math.max(32, len)));
@@ -52,15 +55,18 @@ export default function UuidTimestampTool() {
     if (handed !== null) {
       const t = handed.trim();
       if (/^\d{10,19}$/.test(t)) {
-        setTab('time');
-        setEpochInput(t);
+        patch({ tab: 'time', epochInput: t });
       } else {
-        setTab('ids');
-        setInspectInput(t);
+        patch({ tab: 'ids', inspectInput: t });
       }
     }
-    mintBatch();
-  }, []);
+  }, [patch]);
+
+  useEffect(() => {
+    if (!hydrated || mintedOnceRef.current) return;
+    mintedOnceRef.current = true;
+    mintBatch(kind, count, nanoidLen);
+  }, [hydrated, kind, count, nanoidLen]);
 
   useEffect(() => {
     if (!inspectInput.trim()) {
@@ -118,7 +124,7 @@ export default function UuidTimestampTool() {
         <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 p-0.5 bg-slate-100 dark:bg-zinc-950">
           <button
             type="button"
-            onClick={() => setTab('ids')}
+            onClick={() => patch({ tab: 'ids' })}
             className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
               tab === 'ids' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
             }`}
@@ -127,7 +133,7 @@ export default function UuidTimestampTool() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('time')}
+            onClick={() => patch({ tab: 'time' })}
             className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
               tab === 'time' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
             }`}
@@ -147,7 +153,7 @@ export default function UuidTimestampTool() {
                   value={kind}
                   onChange={(e) => {
                     const next = e.target.value as IdKind;
-                    setKind(next);
+                    patch({ kind: next });
                     mintBatch(next, count, nanoidLen);
                   }}
                   className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs font-medium"
@@ -163,7 +169,7 @@ export default function UuidTimestampTool() {
                   value={count}
                   onChange={(e) => {
                     const next = Number(e.target.value);
-                    setCount(next);
+                    patch({ count: next });
                     mintBatch(kind, next, nanoidLen);
                   }}
                   className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
@@ -181,7 +187,7 @@ export default function UuidTimestampTool() {
                     min={4}
                     max={64}
                     value={nanoidLen}
-                    onChange={(e) => setNanoidLen(Number(e.target.value))}
+                    onChange={(e) => patch({ nanoidLen: Number(e.target.value) })}
                     aria-label="NanoID length"
                     className="w-16 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2 py-1.5 font-mono text-xs"
                   />
@@ -221,7 +227,7 @@ export default function UuidTimestampTool() {
             <input
               type="text"
               value={inspectInput}
-              onChange={(e) => setInspectInput(e.target.value)}
+              onChange={(e) => patch({ inspectInput: e.target.value })}
               placeholder="Paste UUID, ULID, or 24-char MongoDB ObjectId..."
               className="w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2 font-mono text-xs focus:border-indigo-500 focus:outline-none"
             />
@@ -270,14 +276,14 @@ export default function UuidTimestampTool() {
               <input
                 type="text"
                 value={epochInput}
-                onChange={(e) => setEpochInput(e.target.value)}
+                onChange={(e) => patch({ epochInput: e.target.value })}
                 placeholder="Unix epoch (1767225600) or ISO-8601 date string..."
                 className="flex-1 min-w-[240px] rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-3 py-2 font-mono text-xs"
               />
               <select
                 aria-label="Epoch unit"
                 value={unit}
-                onChange={(e) => setUnit(e.target.value as typeof unit)}
+                onChange={(e) => patch({ unit: e.target.value as typeof unit })}
                 className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-2 text-xs"
               >
                 <option value="auto">Auto Unit</option>
@@ -288,7 +294,7 @@ export default function UuidTimestampTool() {
               </select>
               <button
                 type="button"
-                onClick={() => setEpochInput(String(Math.floor(Date.now() / 1000)))}
+                onClick={() => patch({ epochInput: String(Math.floor(Date.now() / 1000)) })}
                 className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-2 text-xs font-medium text-white cursor-pointer"
               >
                 Now (Unix s)

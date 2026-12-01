@@ -2,7 +2,7 @@ import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const distDir = resolve(process.cwd(), 'dist');
-const siteUrl = (process.env.SITE_URL || 'https://devforge.github.io').replace(/\/$/, '');
+const siteUrl = (process.env.SITE_URL || 'https://forgedevbox.github.io').replace(/\/$/, '');
 const rawBase = process.env.BASE_PATH || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 const normalizedBase = base.startsWith('/') ? base : `/${base}`;
@@ -35,7 +35,7 @@ const precacheUrls = files
     return `${normalizedBase}${f}`;
   });
 
-const cacheVersion = `devforge-v1-${Date.now()}`;
+const cacheVersion = `forgedevbox-v1-${Date.now()}`;
 const swContent = `const CACHE_NAME = ${JSON.stringify(cacheVersion)};
 const PRECACHE_URLS = ${JSON.stringify([...new Set(precacheUrls)])};
 
@@ -74,4 +74,4 @@ self.addEventListener('fetch', (event) => {
 `;
 writeFileSync(join(distDir, 'sw.js'), swContent, 'utf8');
 
-console.log(`[devforge] Generated robots.txt (${sitemapUrl}) and sw.js (${precacheUrls.length} cached URLs).`);
+console.log(`[forgedevbox] Generated robots.txt (${sitemapUrl}) and sw.js (${precacheUrls.length} cached URLs).`);

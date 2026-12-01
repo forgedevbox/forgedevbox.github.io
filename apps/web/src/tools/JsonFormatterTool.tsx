@@ -9,6 +9,7 @@ import {
 } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker } from '@/wasm/client';
 import type { JsonProcessOutput, ToolError } from '@/wasm/types';
 
@@ -117,23 +118,26 @@ function TreeNode({
 
 export default function JsonFormatterTool() {
   const tool = getToolBySlug('json-formatter')!;
-  const [input, setInput] = useState<string>(tool.sampleInput);
+  const { state, patch } = usePersistentToolState('json-formatter', {
+    input: tool.sampleInput,
+    mode: 'format' as Mode,
+    indentType: '2' as '2' | '4' | 'tab',
+    sortKeys: false,
+    jsonPath: '$.endpoints[*].path',
+    outputTab: 'code' as OutputTab,
+  });
+  const { input, mode, indentType, sortKeys, jsonPath, outputTab } = state;
+
   const [output, setOutput] = useState<string>('');
   const [stats, setStats] = useState<JsonProcessOutput['stats'] | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
-
-  const [mode, setMode] = useState<Mode>('format');
-  const [indentType, setIndentType] = useState<'2' | '4' | 'tab'>('2');
-  const [sortKeys, setSortKeys] = useState(false);
-  const [jsonPath, setJsonPath] = useState('$.endpoints[*].path');
-  const [outputTab, setOutputTab] = useState<OutputTab>('code');
   const [copiedPathNotice, setCopiedPathNotice] = useState<string | null>(null);
   const reqSeq = useRef(0);
 
   useEffect(() => {
     const handed = consumeHandoff('json-formatter');
-    if (handed !== null) setInput(handed);
-  }, []);
+    if (handed !== null) patch({ input: handed });
+  }, [patch]);
 
   useEffect(() => {
     if (!input.trim()) {
@@ -188,7 +192,7 @@ export default function JsonFormatterTool() {
         input,
         indent: indentType === '4' ? 4 : 2,
       });
-      setInput(res.formatted);
+      patch({ input: res.formatted });
       setOutput(res.formatted);
       setStats(res.stats);
       setError(null);
@@ -225,7 +229,7 @@ export default function JsonFormatterTool() {
               <button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                onClick={() => patch({ mode: m })}
                 className={`rounded-md px-3 py-1 text-xs font-medium capitalize transition-colors cursor-pointer ${
                   mode === m
                     ? 'bg-indigo-600 text-white shadow-xs'
@@ -241,7 +245,7 @@ export default function JsonFormatterTool() {
             <select
               aria-label="Indentation"
               value={indentType}
-              onChange={(e) => setIndentType(e.target.value as '2' | '4' | 'tab')}
+              onChange={(e) => patch({ indentType: e.target.value as '2' | '4' | 'tab' })}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs text-slate-700 dark:text-zinc-200"
             >
               <option value="2">2 Spaces</option>
@@ -255,7 +259,7 @@ export default function JsonFormatterTool() {
               <input
                 type="checkbox"
                 checked={sortKeys}
-                onChange={(e) => setSortKeys(e.target.checked)}
+                onChange={(e) => patch({ sortKeys: e.target.checked })}
                 className="accent-indigo-600"
               />
               Sort Keys
@@ -273,7 +277,7 @@ export default function JsonFormatterTool() {
 
           <button
             type="button"
-            onClick={() => setInput(tool.sampleInput)}
+            onClick={() => patch({ input: tool.sampleInput })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -282,7 +286,7 @@ export default function JsonFormatterTool() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <FileUploadButton accept=".json,.jsonc,.txt" onFileText={(txt) => setInput(txt)} />
+          <FileUploadButton accept=".json,.jsonc,.txt" onFileText={(txt) => patch({ input: txt })} />
           <CopyButton text={output} label="Copy Output" />
           <DownloadButton content={output} filename="formatted.json" mimeType="application/json" />
           <SendToMenu content={output} excludeSlug="json-formatter" />
@@ -295,7 +299,7 @@ export default function JsonFormatterTool() {
           <input
             type="text"
             value={jsonPath}
-            onChange={(e) => setJsonPath(e.target.value)}
+            onChange={(e) => patch({ jsonPath: e.target.value })}
             placeholder="e.g. $.endpoints[*].path or $..latencyMs"
             className="w-full bg-transparent font-mono text-xs text-slate-900 dark:text-zinc-100 focus:outline-none"
           />
@@ -339,7 +343,7 @@ export default function JsonFormatterTool() {
             <span>Input JSON</span>
             <button
               type="button"
-              onClick={() => setInput('')}
+              onClick={() => patch({ input: '' })}
               className="hover:text-slate-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               Clear
@@ -347,7 +351,7 @@ export default function JsonFormatterTool() {
           </div>
           <CodeEditor
             value={input}
-            onChange={setInput}
+            onChange={(val) => patch({ input: val })}
             language="json"
             minHeight="420px"
             maxHeight="600px"
@@ -362,7 +366,7 @@ export default function JsonFormatterTool() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setOutputTab('code')}
+                onClick={() => patch({ outputTab: 'code' })}
                 className={`rounded px-2 py-0.5 cursor-pointer ${
                   outputTab === 'code'
                     ? 'bg-indigo-600/15 text-indigo-500 font-semibold'
@@ -373,7 +377,7 @@ export default function JsonFormatterTool() {
               </button>
               <button
                 type="button"
-                onClick={() => setOutputTab('tree')}
+                onClick={() => patch({ outputTab: 'tree' })}
                 className={`rounded px-2 py-0.5 cursor-pointer ${
                   outputTab === 'tree'
                     ? 'bg-indigo-600/15 text-indigo-500 font-semibold'

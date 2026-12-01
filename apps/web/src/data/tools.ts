@@ -49,7 +49,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 1,
     tagline:
       'Format, validate, repair, minify, sort keys, and query JSON with JSONPath at near-native Rust speed.',
-    seoTitle: 'JSON Formatter, Validator & Tree Explorer Online — DevForge',
+    seoTitle: 'JSON Formatter, Validator & Tree Explorer Online — ForgeDevBox',
     seoDescription:
       'Free offline-capable JSON formatter, validator, minifier, key sorter, and JSONPath explorer powered by Rust & WebAssembly. Zero server uploads.',
     keywords: [
@@ -97,14 +97,14 @@ export const ALL_TOOLS: ToolDefinition[] = [
       'All JSON parsing and formatting happens inside an isolated browser Web Worker. Verify zero outbound network traffic anytime in DevTools.',
     faqs: [
       {
-        question: 'Does DevForge upload my JSON to a server?',
+        question: 'Does ForgeDevBox upload my JSON to a server?',
         answer:
-          'Never. DevForge runs Rust serde_json compiled to WebAssembly completely inside your browser and enforces connect-src self CSP headers.',
+          'Never. ForgeDevBox runs Rust serde_json compiled to WebAssembly completely inside your browser and enforces connect-src self CSP headers.',
       },
       {
         question: 'Can I preserve original key order instead of sorting alphabetically?',
         answer:
-          'Yes. DevForge uses serde_json with preserve_order enabled, so key order is preserved by default unless you enable Sort Keys.',
+          'Yes. ForgeDevBox uses serde_json with preserve_order enabled, so key order is preserved by default unless you enable Sort Keys.',
       },
       {
         question: 'What JSONPath syntax is supported?',
@@ -123,7 +123,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 2,
     tagline:
       'Convert seamlessly between JSON, YAML, TOML, XML, CSV, and .env files locally using Rust serde parsers.',
-    seoTitle: 'JSON, YAML, TOML, XML, CSV & .env Converter Online — DevForge',
+    seoTitle: 'JSON, YAML, TOML, XML, CSV & .env Converter Online — ForgeDevBox',
     seoDescription:
       'Bidirectional converter between JSON, YAML, TOML, XML, CSV, and .env configs powered by Rust & WebAssembly. 100% client-side with zero uploads.',
     keywords: [
@@ -161,7 +161,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
       {
         symptom: 'TOML cannot serialize top-level array',
         cause: 'TOML documents require a root key-value table.',
-        fix: 'DevForge automatically wraps root arrays into an items = [...] table when targeting TOML.',
+        fix: 'ForgeDevBox automatically wraps root arrays into an items = [...] table when targeting TOML.',
       },
     ],
     securityNote:
@@ -170,7 +170,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
       {
         question: 'Which YAML specification is used?',
         answer:
-          'DevForge uses serde_yaml_ng supporting YAML 1.2 parsing and clean serialization.',
+          'ForgeDevBox uses serde_yaml_ng supporting YAML 1.2 parsing and clean serialization.',
       },
       {
         question: 'How are nested JSON keys converted to .env or CSV?',
@@ -189,7 +189,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 2,
     tagline:
       'Generate TypeScript interfaces, Zod schemas, Rust serde structs, Go structs, Python Pydantic models, and validate JSON Schema locally.',
-    seoTitle: 'JSON to TypeScript, Rust, Go, Zod & JSON Schema Generator — DevForge',
+    seoTitle: 'JSON to TypeScript, Rust, Go, Zod & JSON Schema Generator — ForgeDevBox',
     seoDescription:
       'Convert sample JSON into TypeScript interfaces, Zod schemas, Rust serde structs, Go structs, Python Pydantic models, and validate JSON Schemas locally.',
     keywords: [
@@ -251,7 +251,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 1,
     tagline:
       'Decode JSON Web Token headers and claims, inspect exp/iat/nbf timestamps, and verify HS256/RS256/ES256 signatures locally.',
-    seoTitle: 'JWT Decoder & Local Signature Verifier Online — DevForge',
+    seoTitle: 'JWT Decoder & Local Signature Verifier Online — ForgeDevBox',
     seoDescription:
       'Decode and inspect JWT headers, payloads, expiration claims, and verify HS256/RS256/ES256 signatures 100% client-side with zero server requests.',
     keywords: [
@@ -285,12 +285,12 @@ export const ALL_TOOLS: ToolDefinition[] = [
       },
     ],
     securityNote:
-      'JWT Decoder runs in Sensitive Mode by default: tokens and signing secrets are never saved to localStorage, URL history, or sent over the network.',
+      'JWT Decoder runs in Sensitive Mode by default: tokens are never saved to localStorage or URL history (tab-scoped sessionStorage only), and signing secrets stay strictly in memory.',
     faqs: [
       {
         question: 'Is it safe to paste production JWTs here?',
         answer:
-          'Yes. DevForge is a static site with zero backend servers. Decoding and SubtleCrypto signature checks execute exclusively on your device, and Sensitive Mode prevents saving tokens to browser storage.',
+          'Yes. ForgeDevBox is a static site with zero backend servers. Decoding and SubtleCrypto signature checks execute exclusively on your device, and Sensitive Mode prevents saving tokens to browser storage.',
       },
       {
         question: 'Which signature verification algorithms are supported?',
@@ -309,7 +309,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 1,
     tagline:
       'Compute MD5, SHA-1, SHA-256, SHA-384, SHA-512, SHA3-256, BLAKE3, CRC32, and HMAC digests for text or large local files.',
-    seoTitle: 'SHA-256, MD5, BLAKE3 & HMAC Hash Generator Online — DevForge',
+    seoTitle: 'SHA-256, MD5, BLAKE3 & HMAC Hash Generator Online — ForgeDevBox',
     seoDescription:
       'Generate MD5, SHA-1, SHA-256, SHA-512, SHA3, BLAKE3, CRC32, and HMAC hashes in the browser. Stream multi-GB local files without uploading.',
     keywords: [
@@ -342,7 +342,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
       {
         question: 'Can it verify checksums of large ISO or ZIP files?',
         answer:
-          'Yes. DevForge reads dropped files sequentially in 2MB chunks through Rust StreamingHasher, keeping RAM usage tiny even on multi-gigabyte files.',
+          'Yes. ForgeDevBox reads dropped files sequentially in 2MB chunks through Rust StreamingHasher, keeping RAM usage tiny even on multi-gigabyte files.',
       },
     ],
     relatedSlugs: ['jwt-decoder', 'base64-encoder-decoder', 'uuid-timestamp-converter'],
@@ -356,7 +356,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 2,
     tagline:
       'Generate CSPRNG UUID v4, time-ordered UUID v7, ULID, and NanoIDs; inspect embedded timestamps; convert Unix epochs across timezones.',
-    seoTitle: 'UUID v4/v7, ULID, NanoID & Unix Timestamp Converter — DevForge',
+    seoTitle: 'UUID v4/v7, ULID, NanoID & Unix Timestamp Converter — ForgeDevBox',
     seoDescription:
       'Generate batch UUID v4, UUID v7, ULID, and NanoIDs using CSPRNG, inspect ID creation timestamps, and convert Unix epochs across timezones locally.',
     keywords: [
@@ -403,7 +403,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     wave: 1,
     tagline:
       'Write GitHub Flavored Markdown with live split preview, Mermaid diagrams, KaTeX math, TOC extraction, and XSS-safe HTML export.',
-    seoTitle: 'Markdown Previewer & Live GFM Editor Online — DevForge',
+    seoTitle: 'Markdown Previewer & Live GFM Editor Online — ForgeDevBox',
     seoDescription:
       'Instant GitHub Flavored Markdown editor and previewer with Mermaid diagrams, KaTeX math, table of contents, and ammonia XSS sanitization.',
     keywords: [
@@ -417,7 +417,7 @@ export const ALL_TOOLS: ToolDefinition[] = [
     privacySensitive: false,
     engineBadge: 'pulldown-cmark + ammonia (WASM)',
     sampleLabel: 'Load README & Mermaid Sample',
-    sampleInput: `# DevForge Engineering Notes
+    sampleInput: `# ForgeDevBox Engineering Notes
 
 Write **GitHub Flavored Markdown** with zero latency and automatic XSS sanitization via Rust \`ammonia\`.
 
@@ -456,7 +456,7 @@ $$
       },
     ],
     securityNote:
-      'DevForge sanitizes HTML output inside Rust using ammonia before rendering, protecting you when previewing untrusted README files.',
+      'ForgeDevBox sanitizes HTML output inside Rust using ammonia before rendering, protecting you when previewing untrusted README files.',
     faqs: [
       {
         question: 'Does this support GitHub Flavored Markdown (GFM)?',
@@ -475,7 +475,7 @@ $$
     wave: 1,
     tagline:
       'Compare two texts, configs, or JSON snippets line-by-line, word-by-word, or char-by-char and export unified patches.',
-    seoTitle: 'Online Text & Code Diff Checker — DevForge',
+    seoTitle: 'Online Text & Code Diff Checker — ForgeDevBox',
     seoDescription:
       'Compare two texts side-by-side or inline using Rust similar diff engine. Supports word/char diffing, whitespace ignore, and unified git patch export.',
     keywords: [
@@ -529,7 +529,7 @@ $$
     wave: 1,
     tagline:
       'Test regular expressions with live Unicode-accurate match highlighting, named capture groups, replace preview, and ReDoS immunity.',
-    seoTitle: 'Online Regex Tester & Debugger (ReDoS-Safe Rust Engine) — DevForge',
+    seoTitle: 'Online Regex Tester & Debugger (ReDoS-Safe Rust Engine) — ForgeDevBox',
     seoDescription:
       'Test regular expressions live with capture groups, replace preview, cheat sheet presets, and linear-time ReDoS protection powered by Rust regex.',
     keywords: [
@@ -543,9 +543,9 @@ $$
     privacySensitive: false,
     engineBadge: 'Rust regex (Linear-Time O(n))',
     sampleLabel: 'Load Log Parsing Sample',
-    sampleInput: `2026-11-30T14:22:05Z [INFO] user=ada@devforge.dev ip=192.168.1.42 status=200
-2026-11-30T14:22:09Z [WARN] user=linus@devforge.dev ip=10.0.0.18 status=429
-2026-11-30T14:22:15Z [ERROR] user=grace@devforge.dev ip=172.16.0.9 status=500`,
+    sampleInput: `2026-11-30T14:22:05Z [INFO] user=ada@forgedevbox.dev ip=192.168.1.42 status=200
+2026-11-30T14:22:09Z [WARN] user=linus@forgedevbox.dev ip=10.0.0.18 status=429
+2026-11-30T14:22:15Z [ERROR] user=grace@forgedevbox.dev ip=172.16.0.9 status=500`,
     howItWorks: [
       'Runs Rust finite-automata regex engine inside a Web Worker, guaranteeing linear-time matching with zero catastrophic backtracking freezes.',
       'Converts UTF-8 byte offsets to UTF-16 code units so emojis and Unicode characters highlight accurately.',
@@ -562,7 +562,7 @@ $$
       'Rust regex cannot hang your browser tab on evil patterns like (a+)+b, making it ideal for testing untrusted regex rules.',
     faqs: [
       {
-        question: 'Why does DevForge default to Rust regex instead of JS RegExp?',
+        question: 'Why does ForgeDevBox default to Rust regex instead of JS RegExp?',
         answer:
           'JavaScript RegExp uses backtracking and can freeze browser tabs on complex patterns (ReDoS). Rust regex executes in guaranteed linear time.',
       },
@@ -578,7 +578,7 @@ $$
     wave: 2,
     tagline:
       'Convert camelCase/snake_case/kebab-case, sort & deduplicate lines, and detect invisible zero-width or Trojan Source Unicode characters.',
-    seoTitle: 'Case Converter, Line Sorter & Invisible Unicode Inspector — DevForge',
+    seoTitle: 'Case Converter, Line Sorter & Invisible Unicode Inspector — ForgeDevBox',
     seoDescription:
       'Convert between camelCase, PascalCase, snake_case, kebab-case, sort/dedupe lines, and detect hidden zero-width Unicode characters locally in Rust.',
     keywords: [
@@ -629,7 +629,7 @@ MAX_RETRY_COUNT`,
     wave: 2,
     tagline:
       'Format, indent, and standardize SQL queries (PostgreSQL, MySQL, SQLite, Snowflake, BigQuery) cleanly in Rust/WASM.',
-    seoTitle: 'Online SQL Formatter & Query Beautifier (Rust WASM) — DevForge',
+    seoTitle: 'Online SQL Formatter & Query Beautifier (Rust WASM) — ForgeDevBox',
     seoDescription:
       'Format and beautify SQL queries cleanly with configurable indentation and uppercase keywords using Rust sqlformat inside your browser.',
     keywords: [
@@ -656,7 +656,7 @@ MAX_RETRY_COUNT`,
       },
     ],
     securityNote:
-      'Never paste proprietary database schemas or customer query filters into server-backed SQL formatters. DevForge runs 100% locally.',
+      'Never paste proprietary database schemas or customer query filters into server-backed SQL formatters. ForgeDevBox runs 100% locally.',
     faqs: [
       {
         question: 'Does this support PostgreSQL, MySQL, and SQLite syntax?',
@@ -675,7 +675,7 @@ MAX_RETRY_COUNT`,
     wave: 1,
     tagline:
       'Encode or decode Base64, Base64URL, Base32, Base58, Hex, and image Data URIs locally with binary file drag-and-drop.',
-    seoTitle: 'Base64, Base64URL, Base32, Base58 & Hex Encoder/Decoder — DevForge',
+    seoTitle: 'Base64, Base64URL, Base32, Base58 & Hex Encoder/Decoder — ForgeDevBox',
     seoDescription:
       'Fast client-side Base64, Base64URL, Base32, Base58, and Hex converter. Supports binary files, Data URI image preview, and 76-char wrapping.',
     keywords: [
@@ -689,7 +689,7 @@ MAX_RETRY_COUNT`,
     privacySensitive: false,
     engineBadge: 'base64 + data-encoding + bs58 (WASM)',
     sampleLabel: 'Load Sample Payload',
-    sampleInput: 'DevForge runs Rust/WASM locally with zero server uploads!',
+    sampleInput: 'ForgeDevBox runs Rust/WASM locally with zero server uploads!',
     howItWorks: [
       'Supports Standard Base64, URL-safe Base64URL (- and _), RFC 4648 Base32, Bitcoin-style Base58, and Hexadecimal.',
       'Drag and drop any binary file (PNG, SVG, PDF, certificate) to convert it into Base64 or a ready-to-paste Data URI.',
@@ -699,7 +699,7 @@ MAX_RETRY_COUNT`,
       {
         symptom: 'Invalid Base64 input / padding error',
         cause: 'Truncated string or invalid characters outside the Base64 alphabet.',
-        fix: 'DevForge automatically handles both padded and unpadded Base64/Base64URL; ensure no extra prose was copied.',
+        fix: 'ForgeDevBox automatically handles both padded and unpadded Base64/Base64URL; ensure no extra prose was copied.',
       },
     ],
     securityNote:
@@ -722,7 +722,7 @@ MAX_RETRY_COUNT`,
     wave: 1,
     tagline:
       'Percent-encode/decode strings and interactively inspect or edit URL schemes, hosts, paths, and query parameters.',
-    seoTitle: 'URL Encoder, Decoder & Query String Parser Online — DevForge',
+    seoTitle: 'URL Encoder, Decoder & Query String Parser Online — ForgeDevBox',
     seoDescription:
       'Decode and encode URLs cleanly with RFC 3986 percent-encoding and an interactive query parameter editor powered by Rust.',
     keywords: [
@@ -737,7 +737,7 @@ MAX_RETRY_COUNT`,
     engineBadge: 'Rust url crate (WASM)',
     sampleLabel: 'Load Complex OAuth URL',
     sampleInput:
-      'https://auth.example.com:8443/oauth2/authorize?client_id=devforge_web&redirect_uri=https%3A%2F%2Fdevforge.dev%2Fcallback&scope=openid%20profile%20email&state=xyz%2B123#login',
+      'https://auth.example.com:8443/oauth2/authorize?client_id=forgedevbox_web&redirect_uri=https%3A%2F%2Fforgedevbox.github.io%2Fcallback&scope=openid%20profile%20email&state=xyz%2B123#login',
     howItWorks: [
       'Uses Rust url crate (WHATWG URL standard compliant) to break any URL into scheme, host, port, path, query pairs, and hash fragment.',
       'Edit query parameter keys and values in an interactive table and rebuild a cleanly encoded URL automatically.',
@@ -751,7 +751,7 @@ MAX_RETRY_COUNT`,
       },
     ],
     securityNote:
-      'OAuth callback URLs often carry authorization codes or tokens. DevForge parses everything locally with zero network requests.',
+      'OAuth callback URLs often carry authorization codes or tokens. ForgeDevBox parses everything locally with zero network requests.',
     faqs: [
       {
         question: 'When should + decode as a space?',
@@ -770,7 +770,7 @@ MAX_RETRY_COUNT`,
     wave: 2,
     tagline:
       'Compress text or decompress Base64/Hex Gzip, Zlib, Deflate, and Brotli payloads (SAML, HTTP logs, cookies) in Rust/WASM.',
-    seoTitle: 'Online Gzip, Deflate, Zlib & Brotli Compressor/Decompressor — DevForge',
+    seoTitle: 'Online Gzip, Deflate, Zlib & Brotli Compressor/Decompressor — ForgeDevBox',
     seoDescription:
       'Compress and decompress Base64 or Hex Gzip, Zlib, Deflate, and Brotli strings locally using pure Rust flate2 and brotli in WebAssembly.',
     keywords: [
@@ -824,7 +824,7 @@ MAX_RETRY_COUNT`,
     wave: 2,
     tagline:
       'Translate 5-field Unix and 6-field cron expressions into plain English and preview the next 15 scheduled UTC & local runs.',
-    seoTitle: 'Cron Expression Parser & Next-Run Schedule Simulator — DevForge',
+    seoTitle: 'Cron Expression Parser & Next-Run Schedule Simulator — ForgeDevBox',
     seoDescription:
       'Parse 5-field and 6-field cron expressions into human-readable schedules and simulate upcoming execution times in UTC and local time locally.',
     keywords: [
@@ -870,7 +870,7 @@ MAX_RETRY_COUNT`,
     wave: 2,
     tagline:
       'Convert HEX, RGB, HSL, OKLCH, and CMYK colors, match nearest Tailwind tokens, and verify WCAG 2.1 AA/AAA text contrast ratios.',
-    seoTitle: 'HEX, RGB, HSL, OKLCH Color Converter & WCAG Contrast Checker — DevForge',
+    seoTitle: 'HEX, RGB, HSL, OKLCH Color Converter & WCAG Contrast Checker — ForgeDevBox',
     seoDescription:
       'Convert CSS colors across HEX, RGB, HSL, OKLCH, and CMYK, find nearest Tailwind CSS tokens, and verify WCAG 2.1 AA/AAA contrast ratios locally.',
     keywords: [

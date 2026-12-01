@@ -3,6 +3,7 @@ import { CalendarClock, Sparkles } from 'lucide-react';
 import { CopyButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callUtilsWorker } from '@/wasm/client';
 import type { CronAnalysis, ToolError } from '@/wasm/types';
 
@@ -16,15 +17,19 @@ const CRON_PRESETS = [
 
 export default function CronParserTool() {
   const tool = getToolBySlug('cron-parser')!;
-  const [expr, setExpr] = useState(tool.sampleInput);
-  const [count, setCount] = useState(12);
+  const { state, patch } = usePersistentToolState('cron-parser', {
+    expr: tool.sampleInput,
+    count: 12,
+  });
+  const { expr, count } = state;
+
   const [analysis, setAnalysis] = useState<CronAnalysis | null>(null);
   const [error, setError] = useState<ToolError | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('cron-parser');
-    if (handed !== null) setExpr(handed.trim());
-  }, []);
+    if (handed !== null) patch({ expr: handed.trim() });
+  }, [patch]);
 
   useEffect(() => {
     if (!expr.trim()) {
@@ -64,7 +69,7 @@ export default function CronParserTool() {
               <button
                 key={p.expr}
                 type="button"
-                onClick={() => setExpr(p.expr)}
+                onClick={() => patch({ expr: p.expr })}
                 className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1 text-xs hover:border-indigo-500 cursor-pointer"
               >
                 {p.label}
@@ -76,7 +81,7 @@ export default function CronParserTool() {
             <select
               aria-label="Number of upcoming runs"
               value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
+              onChange={(e) => patch({ count: Number(e.target.value) })}
               className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 px-2.5 py-1.5 text-xs"
             >
               {[5, 12, 25].map((n) => (
@@ -87,7 +92,7 @@ export default function CronParserTool() {
             </select>
             <button
               type="button"
-              onClick={() => setExpr(tool.sampleInput)}
+              onClick={() => patch({ expr: tool.sampleInput })}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" /> Sample
@@ -99,7 +104,7 @@ export default function CronParserTool() {
         <input
           type="text"
           value={expr}
-          onChange={(e) => setExpr(e.target.value)}
+          onChange={(e) => patch({ expr: e.target.value })}
           spellCheck={false}
           placeholder="* * * * *"
           aria-label="Cron expression"

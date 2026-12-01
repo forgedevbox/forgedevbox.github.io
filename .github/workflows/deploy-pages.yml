@@ -1,4 +1,4 @@
-name: Deploy DevForge to GitHub Pages
+name: Deploy ForgeDevBox to GitHub Pages
 
 on:
   push:

@@ -1,4 +1,4 @@
-import { toolUrl } from './url';
+import { navigateTo, toolUrl } from './url';
 
 const HANDOFF_KEY = 'devforge:handoff';
 
@@ -19,7 +19,7 @@ export function handoffToTool(targetSlug: string, content: string): void {
   } catch {
     // Ignore storage quota issues
   }
-  window.location.href = toolUrl(targetSlug);
+  navigateTo(toolUrl(targetSlug));
 }
 
 export function consumeHandoff(currentSlug: string): string | null {

@@ -19,7 +19,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL('https://devforge.github.io');
+const site = Astro.site ?? new URL('https://forgedevbox.github.io');
 const canonicalUrl = new URL(withBase(canonicalPath), site).toString();
 const ogImageUrl = new URL(withBase(ogImagePath), site).toString();
 const csp = [
@@ -51,7 +51,7 @@ const csp = [
 
 <!-- OpenGraph -->
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="DevForge" />
+<meta property="og:site_name" content="ForgeDevBox" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />

@@ -49,8 +49,8 @@ test('home page renders SEO metadata, zero console errors, zero external request
   });
 
   await page.goto('/');
-  await expect(page).toHaveTitle(/DevForge/);
-  await expect(page.locator('h1')).toContainText('DevForge');
+  await expect(page).toHaveTitle(/ForgeDevBox/);
+  await expect(page.locator('h1')).toContainText('ForgeDevBox');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/$/);
 
   await page
@@ -81,7 +81,7 @@ test('all 16 tools and 4 guides render static SEO content, JSON-LD, and OG image
   }
 
   await page.goto('/guides/');
-  await expect(page.locator('h1')).toContainText('DevForge Developer Guides');
+  await expect(page.locator('h1')).toContainText('ForgeDevBox Developer Guides');
 
   for (const gSlug of GUIDE_SLUGS) {
     await page.goto(`/guides/${gSlug}/`);
@@ -110,7 +110,7 @@ test('Wave 1 & Wave 2 tools execute live via Rust WASM Web Workers', async ({ pa
   await expect(page.getByText('XSS Sanitized (Rust ammonia)')).toBeVisible({ timeout: 10_000 });
 
   await page.goto('/tools/base64-encoder-decoder/');
-  await expect(page.getByText(/RGV2Rm9yZ2U/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Rm9yZ2VEZXZCb3g/)).toBeVisible({ timeout: 10_000 });
 
   await page.goto('/tools/url-encoder-decoder/');
   await expect(page.getByText('auth.example.com', { exact: true })).toBeVisible({ timeout: 10_000 });
@@ -148,4 +148,123 @@ test('Wave 1 & Wave 2 tools execute live via Rust WASM Web Workers', async ({ pa
 
   await page.goto('/tools/color-contrast-converter/');
   await expect(page.getByText(/WCAG 2\.1 Contrast Ratio/)).toBeVisible({ timeout: 10_000 });
+});
+
+test('persists tool inputs and options across sidebar navigation and reload without storing secrets in localStorage', async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+
+  await page.goto('/tools/json-formatter/');
+  await expect(page.getByText('Valid JSON')).toBeVisible({ timeout: 10_000 });
+
+  // Edit JSON input, Sort Keys, and Indentation
+  const jsonEditor = page.getByLabel('Input JSON editor');
+  await jsonEditor.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('{"z":1,"a":2}');
+  await page.getByLabel('Sort Keys').check();
+  await page.getByLabel('Indentation').selectOption('4');
+
+  // Navigate to Cron Parser via sidebar
+  await page.locator('aside a[href="/tools/cron-parser/"]').click();
+  await expect(page.getByText(/Every 15 minutes/)).toBeVisible({ timeout: 10_000 });
+
+  const cronInput = page.getByLabel('Cron expression');
+  await cronInput.fill('0 12 * * 1-5');
+  await expect(page.getByText('At 12:00, on weekday(s) 1-5')).toBeVisible({ timeout: 10_000 });
+
+  // Navigate back to JSON Formatter via sidebar and verify persistence
+  await page.locator('aside a[href="/tools/json-formatter/"]').click();
+  await expect(page.getByText('Valid JSON')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByLabel('Input JSON editor')).toContainText('"z":1');
+  await expect(page.getByLabel('Sort Keys')).toBeChecked();
+  await expect(page.getByLabel('Indentation')).toHaveValue('4');
+
+  // Reload page and confirm persistence survives full reload
+  await page.reload();
+  await expect(page.getByText('Valid JSON')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByLabel('Input JSON editor')).toContainText('"z":1');
+  await expect(page.getByLabel('Sort Keys')).toBeChecked();
+
+  // Clear input and confirm empty state persists instead of reverting to sampleInput
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.locator('aside a[href="/tools/cron-parser/"]').click();
+  await expect(page).toHaveURL(/\/tools\/cron-parser\//);
+  await expect(page.getByLabel('Cron expression')).toHaveValue('0 12 * * 1-5');
+  await page.locator('aside a[href="/tools/json-formatter/"]').click();
+  await expect(page).toHaveURL(/\/tools\/json-formatter\//);
+  await expect(page.getByLabel('Input JSON editor')).not.toContainText('devforge-api');
+
+  // Verify Sensitive Mode (JWT Decoder) persists token in sessionStorage only, and never stores secrets
+  await page.locator('aside a[href="/tools/jwt-decoder/"]').click();
+  await expect(page.getByText('alg: HS256')).toBeVisible({ timeout: 10_000 });
+  const customJwt =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwZXJzaXN0X3Rlc3QifQ.sig123';
+  await page.locator('textarea').first().fill(customJwt);
+  await page.locator('textarea').nth(1).fill('super-secret-hmac-key');
+
+  await page.locator('aside a[href="/tools/json-formatter/"]').click();
+  await expect(page).toHaveURL(/\/tools\/json-formatter\//);
+  await page.locator('aside a[href="/tools/jwt-decoder/"]').click();
+  await expect(page).toHaveURL(/\/tools\/jwt-decoder\//);
+  await expect(page.getByText('alg: HS256')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('textarea').first()).toHaveValue(customJwt);
+  await expect(page.locator('textarea').nth(1)).toHaveValue('');
+
+  const hasJwtInLocalStorage = await page.evaluate(() =>
+    Object.keys(localStorage).some((k) => k.includes('jwt-decoder'))
+  );
+  expect(hasJwtInLocalStorage).toBe(false);
+
+  // Clear saved inputs from sidebar button
+  await page.locator('aside').getByRole('button', { name: /Clear saved inputs/i }).click();
+  await expect(page.locator('textarea').first()).not.toHaveValue(customJwt);
+  await expect(page.locator('textarea').first()).toHaveValue(/qV3oQx4zJ2sN4rW6X0sY4J3Z8u1eF2L0zX4n3T5Y7pQ/);
+
+  const remainingSavedKeys = await page.evaluate(() => ({
+    local: Object.keys(localStorage).filter((k) => k.startsWith('devforge:tool:')),
+    session: Object.keys(sessionStorage).filter((k) => k.startsWith('devforge:tool:')),
+  }));
+  expect(remainingSavedKeys).toEqual({ local: [], session: [] });
+
+  expect(consoleErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('navigates between sidebar tools via ClientRouter without full page reload while updating SEO tags and preserving theme', async ({
+  page,
+}) => {
+  await page.goto('/tools/json-formatter/');
+  await expect(page.getByText('Valid JSON')).toBeVisible({ timeout: 10_000 });
+
+  // Toggle to light theme and mark window with a sentinel to prove no hard reload happens
+  await page.getByLabel('Toggle dark or light theme').click();
+  const isDarkBefore = await page.evaluate(() => {
+    (window as unknown as { __dfSpaSentinel?: boolean }).__dfSpaSentinel = true;
+    return document.documentElement.classList.contains('dark');
+  });
+  expect(isDarkBefore).toBe(false);
+
+  // Navigate to Cron Parser via sidebar
+  await page.locator('aside a[href="/tools/cron-parser/"]').click();
+  await expect(page).toHaveURL(/\/tools\/cron-parser\//);
+  await expect(page.getByText(/Every 15 minutes/)).toBeVisible({ timeout: 10_000 });
+
+  // Confirm no full page reload occurred, SEO head tags updated, and light theme persisted across swap
+  const afterNav = await page.evaluate(() => ({
+    sentinel: (window as unknown as { __dfSpaSentinel?: boolean }).__dfSpaSentinel === true,
+    isDark: document.documentElement.classList.contains('dark'),
+    title: document.title,
+    canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
+  }));
+  expect(afterNav.sentinel).toBe(true);
+  expect(afterNav.isDark).toBe(false);
+  expect(afterNav.title).toContain('Cron Expression Parser');
+  expect(afterNav.canonical).toMatch(/\/tools\/cron-parser\/$/);
 });

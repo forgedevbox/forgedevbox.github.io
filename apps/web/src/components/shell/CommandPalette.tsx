@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Command, Search, ShieldAlert, X } from 'lucide-react';
 import { WAVE1_TOOLS } from '@/data/tools';
-import { toolUrl } from '@/lib/url';
+import { navigateTo, toolUrl } from '@/lib/url';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -42,7 +42,7 @@ export default function CommandPalette({ open, onClose, baseUrl }: CommandPalett
 
   const navigate = (slug: string) => {
     onClose();
-    window.location.href = toolUrl(slug, baseUrl);
+    navigateTo(toolUrl(slug, baseUrl));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

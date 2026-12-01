@@ -4,6 +4,7 @@ import CodeEditor from '@/components/editor/CodeEditor';
 import { CopyButton, DownloadButton } from '@/components/editor/ToolbarPrimitives';
 import { getToolBySlug } from '@/data/tools';
 import { consumeHandoff } from '@/lib/handoff';
+import { usePersistentToolState } from '@/lib/toolStorage';
 import { callCoreWorker } from '@/wasm/client';
 import type { DiffOutput } from '@/wasm/types';
 
@@ -19,18 +20,22 @@ const SAMPLE_MODIFIED = `{
 
 export default function TextDiffTool() {
   const tool = getToolBySlug('text-diff-checker')!;
-  const [left, setLeft] = useState(tool.sampleInput);
-  const [right, setRight] = useState(SAMPLE_MODIFIED);
-  const [mode, setMode] = useState<'lines' | 'words' | 'chars'>('lines');
-  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
-  const [ignoreCase, setIgnoreCase] = useState(false);
-  const [view, setView] = useState<'inline' | 'patch'>('inline');
+  const { state, patch } = usePersistentToolState('text-diff-checker', {
+    left: tool.sampleInput,
+    right: SAMPLE_MODIFIED,
+    mode: 'lines' as 'lines' | 'words' | 'chars',
+    ignoreWhitespace: false,
+    ignoreCase: false,
+    view: 'inline' as 'inline' | 'patch',
+  });
+  const { left, right, mode, ignoreWhitespace, ignoreCase, view } = state;
+
   const [diff, setDiff] = useState<DiffOutput | null>(null);
 
   useEffect(() => {
     const handed = consumeHandoff('text-diff-checker');
-    if (handed !== null) setLeft(handed);
-  }, []);
+    if (handed !== null) patch({ left: handed });
+  }, [patch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +67,7 @@ export default function TextDiffTool() {
               <button
                 key={m}
                 type="button"
-                onClick={() => setMode(m)}
+                onClick={() => patch({ mode: m })}
                 className={`rounded-md px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                   mode === m ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-zinc-400'
                 }`}
@@ -76,7 +81,7 @@ export default function TextDiffTool() {
             <input
               type="checkbox"
               checked={ignoreWhitespace}
-              onChange={(e) => setIgnoreWhitespace(e.target.checked)}
+              onChange={(e) => patch({ ignoreWhitespace: e.target.checked })}
               className="accent-indigo-600"
             />
             Ignore Whitespace
@@ -85,7 +90,7 @@ export default function TextDiffTool() {
             <input
               type="checkbox"
               checked={ignoreCase}
-              onChange={(e) => setIgnoreCase(e.target.checked)}
+              onChange={(e) => patch({ ignoreCase: e.target.checked })}
               className="accent-indigo-600"
             />
             Ignore Case
@@ -93,11 +98,7 @@ export default function TextDiffTool() {
 
           <button
             type="button"
-            onClick={() => {
-              const prevLeft = left;
-              setLeft(right);
-              setRight(prevLeft);
-            }}
+            onClick={() => patch((prev) => ({ left: prev.right, right: prev.left }))}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" /> Swap Sides
@@ -105,10 +106,7 @@ export default function TextDiffTool() {
 
           <button
             type="button"
-            onClick={() => {
-              setLeft(tool.sampleInput);
-              setRight(SAMPLE_MODIFIED);
-            }}
+            onClick={() => patch({ left: tool.sampleInput, right: SAMPLE_MODIFIED })}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -129,7 +127,7 @@ export default function TextDiffTool() {
           </div>
           <CodeEditor
             value={left}
-            onChange={setLeft}
+            onChange={(val) => patch({ left: val })}
             minHeight="240px"
             maxHeight="340px"
             ariaLabel="Original text"
@@ -141,7 +139,7 @@ export default function TextDiffTool() {
           </div>
           <CodeEditor
             value={right}
-            onChange={setRight}
+            onChange={(val) => patch({ right: val })}
             minHeight="240px"
             maxHeight="340px"
             ariaLabel="Modified text"
@@ -166,7 +164,7 @@ export default function TextDiffTool() {
             <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 p-0.5">
               <button
                 type="button"
-                onClick={() => setView('inline')}
+                onClick={() => patch({ view: 'inline' })}
                 className={`rounded px-2.5 py-0.5 text-xs cursor-pointer ${
                   view === 'inline' ? 'bg-indigo-600 text-white' : 'text-slate-500'
                 }`}
@@ -175,7 +173,7 @@ export default function TextDiffTool() {
               </button>
               <button
                 type="button"
-                onClick={() => setView('patch')}
+                onClick={() => patch({ view: 'patch' })}
                 className={`rounded px-2.5 py-0.5 text-xs cursor-pointer ${
                   view === 'patch' ? 'bg-indigo-600 text-white' : 'text-slate-500'
                 }`}

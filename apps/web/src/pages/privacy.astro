@@ -7,8 +7,8 @@ const baseUrl = import.meta.env.BASE_URL || '/';
 ---
 
 <BaseLayout
-  title="Privacy & Security Architecture — DevForge"
-  description="How DevForge guarantees 100% client-side developer utilities using static GitHub Pages hosting, strict CSP connect-src 'self', Rust/WASM sandboxing, and ammonia XSS protection."
+  title="Privacy & Security Architecture — ForgeDevBox"
+  description="How ForgeDevBox guarantees 100% client-side developer utilities using static GitHub Pages hosting, strict CSP connect-src 'self', Rust/WASM sandboxing, and ammonia XSS protection."
   canonicalPath="privacy/"
   ogImagePath="og/home.png"
 >
@@ -22,7 +22,7 @@ const baseUrl = import.meta.env.BASE_URL || '/';
           Privacy &amp; Security Guarantees
         </h1>
         <p class="text-sm text-slate-600 dark:text-zinc-400">
-          DevForge is designed so you do not have to trust marketing claims — you can verify them
+          ForgeDevBox is designed so you do not have to trust marketing claims — you can verify them
           yourself in seconds.
         </p>
       </header>
@@ -32,7 +32,7 @@ const baseUrl = import.meta.env.BASE_URL || '/';
           1. Strict Content Security Policy (CSP)
         </h2>
         <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-          Every DevForge page enforces <code class="font-mono">connect-src 'self'</code> and{' '}
+          Every ForgeDevBox page enforces <code class="font-mono">connect-src 'self'</code> and{' '}
           <code class="font-mono">object-src 'none'</code>. Open your browser DevTools Network tab
           while pasting a JWT, JSON payload, or local file — zero requests leave your device.
         </p>
@@ -45,6 +45,8 @@ const baseUrl = import.meta.env.BASE_URL || '/';
         <p class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
           Tools handling authentication tokens or secrets (JWT Decoder, Hash Generator) never write
           your inputs to <code class="font-mono">localStorage</code> or browser URL history.
+          Non-secret inputs stay in tab-scoped <code class="font-mono">sessionStorage</code> until
+          the tab closes, while signing secrets and HMAC keys remain strictly in memory.
         </p>
       </section>
 
