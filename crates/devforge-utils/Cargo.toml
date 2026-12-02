@@ -11,6 +11,7 @@ chrono = { version = "0.4", default-features = false, features = ["alloc"] }
 cron = "0.17"
 devforge-common = { path = "../devforge-common" }
 heck = "0.5"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sqlformat = "0.5"

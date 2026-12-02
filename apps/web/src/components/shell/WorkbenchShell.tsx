@@ -20,6 +20,7 @@ import {
   Menu,
   Moon,
   Palette,
+  QrCode,
   Regex,
   Search,
   ShieldCheck,
@@ -80,6 +81,8 @@ function ToolIcon({ slug, className = 'w-4 h-4' }: { slug: string; className?: s
       return <Palette className={className} />;
     case 'image-compressor':
       return <ImageIcon className={className} />;
+    case 'qr-code-generator':
+      return <QrCode className={className} />;
     default:
       return <Braces className={className} />;
   }
@@ -239,7 +242,7 @@ export default function WorkbenchShell({
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 px-3 py-1.5 text-xs text-slate-500 dark:text-zinc-400 hover:border-indigo-500/50 transition-colors cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search 17 tools...</span>
+              <span className="hidden sm:inline">Search 18 tools...</span>
               <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded border border-slate-300 dark:border-zinc-700 px-1.5 py-0.5 font-mono text-[10px]">
                 <Command className="w-2.5 h-2.5" />K
               </kbd>

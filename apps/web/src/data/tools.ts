@@ -966,6 +966,64 @@ MAX_RETRY_COUNT`,
     ],
     relatedSlugs: ['base64-encoder-decoder', 'color-contrast-converter', 'gzip-brotli-compressor'],
   },
+  {
+    slug: 'qr-code-generator',
+    name: 'Offline QR Code Generator (SVG & PNG, Wi-Fi, vCard)',
+    shortName: 'QR Code Generator',
+    category: 'Encoders & Web',
+    badge: 'Rust WASM',
+    wave: 2,
+    tagline:
+      'Generate crisp vector SVG and high-DPI PNG QR codes for URLs, Wi-Fi credentials, vCards, and emails completely offline in Rust WASM.',
+    seoTitle: 'Offline QR Code Generator (SVG & PNG, Wi-Fi, vCard) — ForgeDevBox',
+    seoDescription:
+      'Create vector SVG and crisp PNG QR codes locally using Rust WebAssembly. Supports URLs, Wi-Fi network credentials, vCards, custom colors, margins, and L/M/Q/H error correction with zero tracking.',
+    keywords: [
+      'offline qr code generator',
+      'qr code svg generator',
+      'wifi qr code generator offline',
+      'vcard qr code generator',
+      'private qr code generator',
+      'rust wasm qr code',
+    ],
+    h1: 'QR Code Generator (SVG / PNG)',
+    privacySensitive: false,
+    engineBadge: 'Rust qrcode Crate / Web Worker',
+    sampleLabel: 'Load Sample URL',
+    sampleInput: 'https://forgedevbox.github.io/',
+    howItWorks: [
+      'Encodes URLs, arbitrary text, Wi-Fi configs, vCards, and mailto links locally inside a Web Worker using the Rust qrcode crate.',
+      'Outputs standalone crisp-edge SVG vector graphics directly from Rust alongside a module grid for exact-dimension PNG rasterization via Canvas.',
+      'Supports L/M/Q/H Reed-Solomon error correction, adjustable quiet-zone margins, custom foreground/background colors, transparent backgrounds, and Base64 Data URI handoff.',
+    ],
+    commonErrors: [
+      {
+        symptom: 'QR code looks too dense or fails with DataTooLong',
+        cause: 'Binary/UTF-8 payloads above ~2.9 KB exceed QR Code Version 40 capacity, especially at High (H) error correction.',
+        fix: 'Shorten the payload or lower error correction from H (30%) to M (15%) or L (7%).',
+      },
+      {
+        symptom: 'Phone camera struggles to scan dark-on-dark or transparent QR code',
+        cause: 'QR scanners require strong foreground-to-background contrast and at least a 2–4 module quiet zone.',
+        fix: 'Keep dark modules high-contrast against a light background and restore the quiet-zone margin slider to 4.',
+      },
+    ],
+    securityNote:
+      'All Wi-Fi passwords, staging URLs, tokens, and contact details are encoded locally in your browser without analytics pixels or server requests.',
+    faqs: [
+      {
+        question: 'Does this QR code generator track scans or send my links to a server?',
+        answer:
+          'No. Every QR code is encoded directly from your payload into static SVG/PNG pixels in browser memory — there are no redirect shortlinks, tracking pixels, or network calls.',
+      },
+      {
+        question: 'Should I download SVG or PNG?',
+        answer:
+          'Download SVG for infinite resolution in print, posters, and web CSS. Download PNG (256px to 2048px) for sharing in chat apps, slide decks, or docs.',
+      },
+    ],
+    relatedSlugs: ['url-encoder-decoder', 'base64-encoder-decoder', 'image-compressor'],
+  },
 ];
 
 export const TOOL_CATEGORIES: ToolCategory[] = [

@@ -3,6 +3,7 @@ import init, {
   cron_analyze,
   ids_generate,
   ids_inspect,
+  qr_generate,
   sql_format,
   text_cases,
   text_line_op,
@@ -69,6 +70,18 @@ self.onmessage = async (
       case 'color_contrast':
         result = JSON.parse(
           color_contrast(String(payload.fg ?? '#4f46e5'), String(payload.bg ?? '#09090b'))
+        );
+        break;
+      case 'qr_generate':
+        result = JSON.parse(
+          qr_generate(
+            String(payload.input ?? ''),
+            String(payload.ecLevel ?? 'M'),
+            Number(payload.quietZone ?? 4),
+            Number(payload.minSizePx ?? 512),
+            String(payload.fgColor ?? '#000000'),
+            String(payload.bgColor ?? '#ffffff')
+          )
         );
         break;
       default:

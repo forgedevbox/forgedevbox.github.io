@@ -1,6 +1,7 @@
 pub mod color;
 pub mod cron_tool;
 pub mod ids;
+pub mod qr;
 pub mod sql;
 pub mod text_utils;
 
@@ -64,5 +65,19 @@ pub fn ids_inspect(raw: &str) -> Result<String, JsValue> {
 #[wasm_bindgen]
 pub fn color_contrast(fg: &str, bg: &str) -> Result<String, JsValue> {
     let res = color::check_contrast(fg, bg).map_err(to_js_err)?;
+    to_json_result(&res)
+}
+
+#[wasm_bindgen]
+pub fn qr_generate(
+    input: &str,
+    ec_level: &str,
+    quiet_zone: u32,
+    min_size_px: u32,
+    fg_color: &str,
+    bg_color: &str,
+) -> Result<String, JsValue> {
+    let res = qr::generate_qr(input, ec_level, quiet_zone, min_size_px, fg_color, bg_color)
+        .map_err(to_js_err)?;
     to_json_result(&res)
 }

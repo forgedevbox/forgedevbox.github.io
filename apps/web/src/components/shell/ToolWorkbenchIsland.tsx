@@ -18,6 +18,7 @@ const GzipBrotliTool = lazy(() => import('@/tools/GzipBrotliTool'));
 const CronParserTool = lazy(() => import('@/tools/CronParserTool'));
 const ColorContrastTool = lazy(() => import('@/tools/ColorContrastTool'));
 const ImageCompressorTool = lazy(() => import('@/tools/ImageCompressorTool'));
+const QrCodeGeneratorTool = lazy(() => import('@/tools/QrCodeGeneratorTool'));
 
 function ToolFallback() {
   return (
@@ -64,6 +65,8 @@ function renderTool(slug: string) {
       return <ColorContrastTool />;
     case 'image-compressor':
       return <ImageCompressorTool />;
+    case 'qr-code-generator':
+      return <QrCodeGeneratorTool />;
     default:
       return <div>Tool not found: {slug}</div>;
   }

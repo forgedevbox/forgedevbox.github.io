@@ -209,3 +209,13 @@ export interface ContrastReport {
   aaa_normal: boolean;
   aaa_large: boolean;
 }
+
+export interface QrCodeResult {
+  svg: string;
+  modules: string;
+  module_count: number;
+  quiet_zone: number;
+  version: number;
+  ec_level: string;
+  byte_length: number;
+}

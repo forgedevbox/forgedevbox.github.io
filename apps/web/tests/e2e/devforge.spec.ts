@@ -18,6 +18,7 @@ const TOOL_SLUGS = [
   'cron-parser',
   'color-contrast-converter',
   'image-compressor',
+  'qr-code-generator',
 ];
 
 const GUIDE_SLUGS = [
@@ -66,7 +67,7 @@ test('home page renders SEO metadata, zero console errors, zero external request
   expect(errors).toEqual([]);
 });
 
-test('all 17 tools and 4 guides render static SEO content, JSON-LD, and OG images', async ({
+test('all 18 tools and 4 guides render static SEO content, JSON-LD, and OG images', async ({
   page,
   request,
 }) => {
@@ -158,6 +159,14 @@ test('Wave 1 & Wave 2 tools execute live via Rust WASM Web Workers', async ({ pa
   await page.getByLabel('Resize mode').selectOption('percentage');
   await page.getByLabel('Scale percentage').fill('50');
   await expect(page.getByText('960×540 → 480×270')).toBeVisible({ timeout: 10_000 });
+
+  await page.goto('/tools/qr-code-generator/');
+  await expect(page.getByAltText('Generated QR code')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/EC M · 30 B/)).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'H (30%)' }).click();
+  await expect(page.getByText(/EC H · 30 B/)).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('tab', { name: 'Wi-Fi' }).click();
+  await expect(page.getByText(/WIFI:T:WPA;S:ForgeDevBox-Lab;/)).toBeVisible({ timeout: 10_000 });
 });
 
 test('persists tool inputs and options across sidebar navigation and reload without storing secrets in localStorage', async ({
